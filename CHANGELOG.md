@@ -2,6 +2,12 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.6 - 30 Nov 2026
+
+- **'Where you are' recap** above the written answer (`recap` on an evaluate node): fixed story lines plus slots filled from the learner's own choices (`{did:node}`) and picks (`{picks:node}`).
+- **Helper line** under the text box: write it your way - full sentences, bullets, or notes for an AI assistant; voice typing works. `helper` on the node changes it, `""` hides it.
+- Persona card and Revelation (trainer edition) show no anchor number; the card has band icons and a legend.
+
 ## v0.5 - 25 Nov 2026
 
 - **Exports stay out of search results.** Every exported scenario file carries a noindex tag, so a file put on a public site is not listed by Google or Bing. Anyone with the link can still open it.
