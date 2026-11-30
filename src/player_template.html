@@ -233,7 +233,7 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
 .recap ol>li{margin:4px 0}.recap ol>li::marker{color:var(--mute);font-weight:600}
 .recap ul{margin:4px 0 2px;padding-left:18px}.recap ul li{margin:2px 0}
 .recap .you{color:var(--ink);font-weight:600}.recap li.now{color:var(--ink);font-weight:650}
-.helper{max-width:760px;margin:8px 0 0;font-size:13.5px;color:var(--mute)}
+.helper{max-width:760px;margin:0 0 10px;padding:9px 13px;border:1px solid var(--gold);border-left-width:4px;border-radius:0 9px 9px 0;background:rgba(242,193,78,.12);font-size:14.5px;line-height:1.45;color:var(--ink)}
 .fade{animation:fade .34s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}}
@@ -739,9 +739,9 @@ function maxTries(n){var m=parseInt(n.tries||DATA.tries||3,10);return m>0?m:3;}
 var DEFAULT_HELPER="Write it your way - full sentences, bullets, or the notes you'd give your AI assistant. Voice typing works too.";
 function lastLog(id,kind){var x=null;S.log.forEach(function(l){if(l.node===id&&l.kind===kind&&!l.gated)x=l;});return x;}
 function recapSlot(rc,kind,id){var s=byId(S.sc),n=(s.nodes||{})[id]||{};
-  if(kind==='did'){var l=lastLog(id,'choice');if(!l)return {t:'(not chosen yet)'};var m=(rc.did||{})[id]||[];
+  if(kind==='did'){var l=lastLog(id,'choice');if(!l)return {t:'(your choice shows here)'};var m=(rc.did||{})[id]||[];
     return {t:m[l.i]||(n.choices&&n.choices[l.i]?n.choices[l.i].label:''),you:1};}
-  if(kind==='picks'){var lm=lastLog(id,'multi');if(!lm||!(lm.sel||[]).length)return {t:'(nothing picked)'};var sh=(rc.short||{})[id]||[];
+  if(kind==='picks'){var lm=lastLog(id,'multi');if(!lm||!(lm.sel||[]).length)return {t:lm?'(nothing picked)':'(your picks show here)'};var sh=(rc.short||{})[id]||[];
     return {list:lm.sel.map(function(i){return sh[i]||(n.options&&n.options[i]?n.options[i].label:'');})};}
   return {t:''};}
 function recapHTML(n){var rc=n.recap;if(!rc||!(rc.lines||[]).length)return '';
@@ -765,8 +765,8 @@ function renderEvaluate(n,nodeId){
     ? '<div class="phead"><span style="flex:1"></span>'+affBar(n,rubBtn?n.criteria.length:0)+'</div>'+ask
     : '<div class="phead">'+ask+affBar(n,rubBtn?n.criteria.length:0)+'</div>';
   var body=head+ctxHTML(n)+recapHTML(n)+mediaHTML(n.media)+
-    '<textarea id="ans" placeholder="'+esc(n.placeholder||'Write your answer. Two or three sentences is enough.')+'">'+esc(S.drafts[nodeId]||'')+'</textarea>'+
     (n.helper===''?'':'<p class="helper">'+esc(n.helper||DEFAULT_HELPER)+'</p>')+
+    '<textarea id="ans" placeholder="'+esc(n.placeholder||'Write your answer. Two or three sentences is enough.')+'">'+esc(S.drafts[nodeId]||'')+'</textarea>'+
     '<div class="rubwrap"><div class="rlab" id="rlab">'+(rubBtn?n.criteria.length+' criteria'+tapTxt:'Graded against '+n.criteria.length+' criteria')+'</div>'+
     '<div class="rubric'+(expand?'':' folded')+'" id="rub">'+n.criteria.map(function(c){
       return '<div class="crit"><span class="mk"></span><span>'+esc(c.label)+'</span></div>';}).join('')+redLineHTML(n)+'</div></div>'+
