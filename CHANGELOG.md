@@ -5,7 +5,7 @@ The Studio's version shows in its header, beside the title. Every exported scena
 ## v0.6 - 30 Nov 2026
 
 - **'Where you are' recap** above the written answer (`recap` on an evaluate node): fixed story lines plus slots filled from the learner's own choices (`{did:node}`) and picks (`{picks:node}`).
-- **Helper line** under the text box: write it your way - full sentences, bullets, or notes for an AI assistant; voice typing works. `helper` on the node changes it, `""` hides it.
+- **Helper line** just above the text box, highlighted: write it your way - full sentences, bullets, or notes for an AI assistant; voice typing works. `helper` on the node changes it, `""` hides it.
 - Persona card and Revelation (trainer edition) show no anchor number; the card has band icons and a legend.
 
 ## v0.5 - 25 Nov 2026
