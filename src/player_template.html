@@ -227,6 +227,13 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
 .copy{margin-top:11px;background:var(--teal);color:var(--onTeal);border:0;border-radius:8px;padding:8px 14px;
   font-weight:650;font-size:13.5px;cursor:pointer}
 .hidden{display:none!important}
+.recap{max-width:760px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;margin:0 0 16px}
+.recap summary{cursor:pointer;font-weight:650;font-size:15px;color:var(--ink);list-style-position:outside}
+.recap ol{margin:10px 0 2px;padding-left:22px;font-size:15px;line-height:1.55;color:var(--body)}
+.recap ol>li{margin:4px 0}.recap ol>li::marker{color:var(--mute);font-weight:600}
+.recap ul{margin:4px 0 2px;padding-left:18px}.recap ul li{margin:2px 0}
+.recap .you{color:var(--ink);font-weight:600}.recap li.now{color:var(--ink);font-weight:650}
+.helper{max-width:760px;margin:8px 0 0;font-size:13.5px;color:var(--mute)}
 .fade{animation:fade .34s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}}
@@ -726,6 +733,24 @@ function redLineHTML(n){
     (r.phrases.length?'<div>'+r.phrases.map(function(p){return '<span class="rlp">'+esc(p)+'</span>';}).join('')+'</div>':'')+'</div>';
 }
 function maxTries(n){var m=parseInt(n.tries||DATA.tries||3,10);return m>0?m:3;}
+/* v0.6: 'where you are' recap above the written answer. Fixed story lines from the scenario, with slots
+   filled from the learner's own log: {did:<choiceNode>} and {picks:<multiNode>}. It repeats only what the learner has
+   already seen, so it takes the memory load off without doing the thinking. */
+var DEFAULT_HELPER="Write it your way - full sentences, bullets, or the notes you'd give your AI assistant. Voice typing works too.";
+function lastLog(id,kind){var x=null;S.log.forEach(function(l){if(l.node===id&&l.kind===kind&&!l.gated)x=l;});return x;}
+function recapSlot(rc,kind,id){var s=byId(S.sc),n=(s.nodes||{})[id]||{};
+  if(kind==='did'){var l=lastLog(id,'choice');if(!l)return {t:'(not chosen yet)'};var m=(rc.did||{})[id]||[];
+    return {t:m[l.i]||(n.choices&&n.choices[l.i]?n.choices[l.i].label:''),you:1};}
+  if(kind==='picks'){var lm=lastLog(id,'multi');if(!lm||!(lm.sel||[]).length)return {t:'(nothing picked)'};var sh=(rc.short||{})[id]||[];
+    return {list:lm.sel.map(function(i){return sh[i]||(n.options&&n.options[i]?n.options[i].label:'');})};}
+  return {t:''};}
+function recapHTML(n){var rc=n.recap;if(!rc||!(rc.lines||[]).length)return '';
+  var items=rc.lines.map(function(line,li){var list=null,you=0;
+    var txt=String(line).replace(/\{(did|picks):([A-Za-z0-9_-]+)\}/g,function(_,k,id){var r=recapSlot(rc,k,id);if(r.list){list=r.list;return '';}if(r.you)you=1;return '\u0001'+r.t+'\u0002';});
+    var h=inl(txt).replace(/\u0001/g,'<span class="you">').replace(/\u0002/g,'</span>');
+    if(list)h+='<ul>'+list.map(function(x){return '<li class="you">'+esc(x)+'</li>';}).join('')+'</ul>';
+    return '<li'+(li===rc.lines.length-1&&rc.lastIsNow!==false?' class="now"':'')+'>'+h+'</li>';}).join('');
+  return '<details class="recap" open><summary>'+esc(rc.title||'In short: where you are')+'</summary><ol>'+items+'</ol></details>';}
 function renderEvaluate(n,nodeId){
   /* v0.5: the Rubric button is trainer-only, and the rubric starts folded so the trainer chooses when to reveal it.
      showRubric:true (a rubric-teaching scenario) shows it to everyone, open. */
@@ -739,8 +764,9 @@ function renderEvaluate(n,nodeId){
   var head=n.speaker
     ? '<div class="phead"><span style="flex:1"></span>'+affBar(n,rubBtn?n.criteria.length:0)+'</div>'+ask
     : '<div class="phead">'+ask+affBar(n,rubBtn?n.criteria.length:0)+'</div>';
-  var body=head+ctxHTML(n)+mediaHTML(n.media)+
+  var body=head+ctxHTML(n)+recapHTML(n)+mediaHTML(n.media)+
     '<textarea id="ans" placeholder="'+esc(n.placeholder||'Write your answer. Two or three sentences is enough.')+'">'+esc(S.drafts[nodeId]||'')+'</textarea>'+
+    (n.helper===''?'':'<p class="helper">'+esc(n.helper||DEFAULT_HELPER)+'</p>')+
     '<div class="rubwrap"><div class="rlab" id="rlab">'+(rubBtn?n.criteria.length+' criteria'+tapTxt:'Graded against '+n.criteria.length+' criteria')+'</div>'+
     '<div class="rubric'+(expand?'':' folded')+'" id="rub">'+n.criteria.map(function(c){
       return '<div class="crit"><span class="mk"></span><span>'+esc(c.label)+'</span></div>';}).join('')+redLineHTML(n)+'</div></div>'+

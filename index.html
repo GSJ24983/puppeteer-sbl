@@ -135,7 +135,7 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
     <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
   </svg>
   <h1>Puppeteer Studio</h1>
-  <span class="st" title="Studio and engine version">v0.5</span>
+  <span class="st" title="Studio and engine version">v0.6</span>
   <span class="st" title="Builds scenarios and trainee files, and reads one learner's result. The trainer edition is separate.">trainee edition</span>
   <span class="st" id="status">ready</span>
   <span class="sp"></span>
@@ -182,7 +182,7 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Puppeteer engine v0.5">
+<meta name="generator" content="Puppeteer engine v0.6">
 <meta name="robots" content="noindex, nofollow">
 <title>__DECK_TITLE__</title>
 <style>
@@ -406,6 +406,13 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
 .copy{margin-top:11px;background:var(--teal);color:var(--onTeal);border:0;border-radius:8px;padding:8px 14px;
   font-weight:650;font-size:13.5px;cursor:pointer}
 .hidden{display:none!important}
+.recap{max-width:760px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 16px;margin:0 0 16px}
+.recap summary{cursor:pointer;font-weight:650;font-size:15px;color:var(--ink);list-style-position:outside}
+.recap ol{margin:10px 0 2px;padding-left:22px;font-size:15px;line-height:1.55;color:var(--body)}
+.recap ol>li{margin:4px 0}.recap ol>li::marker{color:var(--mute);font-weight:600}
+.recap ul{margin:4px 0 2px;padding-left:18px}.recap ul li{margin:2px 0}
+.recap .you{color:var(--ink);font-weight:600}.recap li.now{color:var(--ink);font-weight:650}
+.helper{max-width:760px;margin:8px 0 0;font-size:13.5px;color:var(--mute)}
 .fade{animation:fade .34s ease both}
 @keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}}
@@ -456,7 +463,7 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
       <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
     </svg>
     <h1 id="deckTitle">The Puppeteer</h1>
-    <span class="sub" title="Puppeteer engine v0.5">Learn by deciding</span>
+    <span class="sub" title="Puppeteer engine v0.6">Learn by deciding</span>
     <button class="themeBtn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
         <circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
@@ -905,6 +912,24 @@ function redLineHTML(n){
     (r.phrases.length?'<div>'+r.phrases.map(function(p){return '<span class="rlp">'+esc(p)+'</span>';}).join('')+'</div>':'')+'</div>';
 }
 function maxTries(n){var m=parseInt(n.tries||DATA.tries||3,10);return m>0?m:3;}
+/* v0.6: 'where you are' recap above the written answer. Fixed story lines from the scenario, with slots
+   filled from the learner's own log: {did:<choiceNode>} and {picks:<multiNode>}. It repeats only what the learner has
+   already seen, so it takes the memory load off without doing the thinking. */
+var DEFAULT_HELPER="Write it your way - full sentences, bullets, or the notes you'd give your AI assistant. Voice typing works too.";
+function lastLog(id,kind){var x=null;S.log.forEach(function(l){if(l.node===id&&l.kind===kind&&!l.gated)x=l;});return x;}
+function recapSlot(rc,kind,id){var s=byId(S.sc),n=(s.nodes||{})[id]||{};
+  if(kind==='did'){var l=lastLog(id,'choice');if(!l)return {t:'(not chosen yet)'};var m=(rc.did||{})[id]||[];
+    return {t:m[l.i]||(n.choices&&n.choices[l.i]?n.choices[l.i].label:''),you:1};}
+  if(kind==='picks'){var lm=lastLog(id,'multi');if(!lm||!(lm.sel||[]).length)return {t:'(nothing picked)'};var sh=(rc.short||{})[id]||[];
+    return {list:lm.sel.map(function(i){return sh[i]||(n.options&&n.options[i]?n.options[i].label:'');})};}
+  return {t:''};}
+function recapHTML(n){var rc=n.recap;if(!rc||!(rc.lines||[]).length)return '';
+  var items=rc.lines.map(function(line,li){var list=null,you=0;
+    var txt=String(line).replace(/\{(did|picks):([A-Za-z0-9_-]+)\}/g,function(_,k,id){var r=recapSlot(rc,k,id);if(r.list){list=r.list;return '';}if(r.you)you=1;return '\u0001'+r.t+'\u0002';});
+    var h=inl(txt).replace(/\u0001/g,'<span class="you">').replace(/\u0002/g,'</span>');
+    if(list)h+='<ul>'+list.map(function(x){return '<li class="you">'+esc(x)+'</li>';}).join('')+'</ul>';
+    return '<li'+(li===rc.lines.length-1&&rc.lastIsNow!==false?' class="now"':'')+'>'+h+'</li>';}).join('');
+  return '<details class="recap" open><summary>'+esc(rc.title||'In short: where you are')+'</summary><ol>'+items+'</ol></details>';}
 function renderEvaluate(n,nodeId){
   /* v0.5: the Rubric button is trainer-only, and the rubric starts folded so the trainer chooses when to reveal it.
      showRubric:true (a rubric-teaching scenario) shows it to everyone, open. */
@@ -918,8 +943,9 @@ function renderEvaluate(n,nodeId){
   var head=n.speaker
     ? '<div class="phead"><span style="flex:1"></span>'+affBar(n,rubBtn?n.criteria.length:0)+'</div>'+ask
     : '<div class="phead">'+ask+affBar(n,rubBtn?n.criteria.length:0)+'</div>';
-  var body=head+ctxHTML(n)+mediaHTML(n.media)+
+  var body=head+ctxHTML(n)+recapHTML(n)+mediaHTML(n.media)+
     '<textarea id="ans" placeholder="'+esc(n.placeholder||'Write your answer. Two or three sentences is enough.')+'">'+esc(S.drafts[nodeId]||'')+'</textarea>'+
+    (n.helper===''?'':'<p class="helper">'+esc(n.helper||DEFAULT_HELPER)+'</p>')+
     '<div class="rubwrap"><div class="rlab" id="rlab">'+(rubBtn?n.criteria.length+' criteria'+tapTxt:'Graded against '+n.criteria.length+' criteria')+'</div>'+
     '<div class="rubric'+(expand?'':' folded')+'" id="rub">'+n.criteria.map(function(c){
       return '<div class="crit"><span class="mk"></span><span>'+esc(c.label)+'</span></div>';}).join('')+redLineHTML(n)+'</div></div>'+
@@ -1600,7 +1626,14 @@ renderHub();
  ]
 }
 </script>
-<script type="text/plain" id="docsrc"><h2>What changed in v0.5</h2>
+<script type="text/plain" id="docsrc"><h2>What changed in v0.6</h2>
+<ul>
+<li><b>'Where you are' recap on the written answer.</b> An evaluate node can carry <code>recap</code>: a short list of what has happened so far, shown open above the text box. Fixed lines come from the scenario; slots are filled from the learner's own run, so the written step tests judgment, not memory. It only repeats what the learner has already seen.</li>
+<li><b>A helper line under the text box.</b> By default: 'Write it your way - full sentences, bullets, or the notes you'd give your AI assistant. Voice typing works too.' Set <code>helper</code> on the node to change it, or <code>""</code> to hide it. Grading still reads what the learner writes, so add keywords for note-style answers ('pre go-live', 'Sana to chase').</li>
+<li><b>Persona card.</b> Band icons for the Boundary defining pillar (a spark, an ember, a flame, a fire), a one-line legend under the bands, and no anchor number: the anchor name runs full width and the footer says 'Persona 3 of 7'. The Revelation drops the anchor number too.</li>
+</ul>
+
+<h2>What changed in v0.5</h2>
 <ul>
 <li><b>No Rubric button for learners.</b> Learners no longer see a Rubric button on the written answer, and their screen says 'Graded against 3 criteria', then '2 of 3 criteria met'. The coaching after each attempt still says what is missing. A scenario with <code>"showRubric": true</code> (a rubric-teaching one) still shows its rubric to everyone, open.</li>
 <li><b>Send with Gmail or Outlook.</b> 'Send by email' used a mailto: link, which needs a mail app set as the default - on many laptops there is none, so the browser asked which app to use, and choosing a browser opened a blank window. The send box now has Send with Gmail and Send with Outlook, which open the web mail page with the email written, plus Mail app (the old mailto) and Copy result. Each send button also copies the result, in case the mail page drops a long body.</li>
@@ -1701,6 +1734,16 @@ renderHub();
 
 <p><b>model and modelExplain.</b> Learners do not get a model answer button (v0.3): they see the model answer in their saved report, after the scenario ends. The validator grades the model against its own rubric and fails the scenario if it does not reach <code>pass</code> - so a rubric that cannot recognise a good answer never ships.</p>
 
+<p><b>recap and helper (v0.6).</b> Both optional, on an evaluate node.</p>
+<pre>"helper":"Write it your way - full mail, bullets, or the notes you'd give your AI assistant.",
+"recap":{"title":"In short: where you are",
+ "lines":["Thursday morning: failures are at 6.2%.",
+          "At 10:40 you chose: {did:n1}",
+          "On the dashboard you picked out: {picks:read}",
+          "Now Meera wants something she can forward."],
+ "did":{"n1":["You agreed and raised the ticket.","You said it is not the redesign.","You asked for 90 minutes."]},
+ "short":{"read":["Kestrel's timeouts started Monday evening", "..."]}}</pre>
+<p><code>{did:node}</code> becomes the <code>did</code> line for the option the learner chose at that decision (one per option, in order; the option label if there is none). <code>{picks:node}</code> becomes a sub-list of the <code>short</code> lines for what they ticked on that multi, right or wrong, unmarked. The last line is shown in bold as 'now'. Keep it to 5-8 lines and never put a fact in it the learner has not already seen.</p>
 <p><b>Attempts (v0.3).</b> A learner gets 3 attempts at the written answer - set <code>"tries"</code> on the node or the deck to change it. After each graded attempt short of pass, they see how many rubric points they missed and the coaching, then choose <b>Improve my answer</b> (their text stays in the box) or <b>Submit as is</b>. After the last attempt the button just says Continue. The last submitted answer is the one that counts for the ending, the result code and the report. Grading shows a spinner, then a score pill and criteria revealing in sequence; set <code>GRADE_DELAY = 0</code> in the exported file to make it instant.</p>
 
 <h2>Previews and exports<span class="new">v0.3</span></h2>

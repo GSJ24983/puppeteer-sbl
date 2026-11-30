@@ -1,3 +1,10 @@
+<h2>What changed in v0.6</h2>
+<ul>
+<li><b>'Where you are' recap on the written answer.</b> An evaluate node can carry <code>recap</code>: a short list of what has happened so far, shown open above the text box. Fixed lines come from the scenario; slots are filled from the learner's own run, so the written step tests judgment, not memory. It only repeats what the learner has already seen.</li>
+<li><b>A helper line under the text box.</b> By default: 'Write it your way - full sentences, bullets, or the notes you'd give your AI assistant. Voice typing works too.' Set <code>helper</code> on the node to change it, or <code>""</code> to hide it. Grading still reads what the learner writes, so add keywords for note-style answers ('pre go-live', 'Sana to chase').</li>
+<li><b>Persona card.</b> Band icons for the Boundary defining pillar (a spark, an ember, a flame, a fire), a one-line legend under the bands, and no anchor number: the anchor name runs full width and the footer says 'Persona 3 of 7'. The Revelation drops the anchor number too.</li>
+</ul>
+
 <h2>What changed in v0.5</h2>
 <ul>
 <li><b>No Rubric button for learners.</b> Learners no longer see a Rubric button on the written answer, and their screen says 'Graded against 3 criteria', then '2 of 3 criteria met'. The coaching after each attempt still says what is missing. A scenario with <code>"showRubric": true</code> (a rubric-teaching one) still shows its rubric to everyone, open.</li>
@@ -99,6 +106,16 @@
 
 <p><b>model and modelExplain.</b> Learners do not get a model answer button (v0.3): they see the model answer in their saved report, after the scenario ends. The validator grades the model against its own rubric and fails the scenario if it does not reach <code>pass</code> - so a rubric that cannot recognise a good answer never ships.</p>
 
+<p><b>recap and helper (v0.6).</b> Both optional, on an evaluate node.</p>
+<pre>"helper":"Write it your way - full mail, bullets, or the notes you'd give your AI assistant.",
+"recap":{"title":"In short: where you are",
+ "lines":["Thursday morning: failures are at 6.2%.",
+          "At 10:40 you chose: {did:n1}",
+          "On the dashboard you picked out: {picks:read}",
+          "Now Meera wants something she can forward."],
+ "did":{"n1":["You agreed and raised the ticket.","You said it is not the redesign.","You asked for 90 minutes."]},
+ "short":{"read":["Kestrel's timeouts started Monday evening", "..."]}}</pre>
+<p><code>{did:node}</code> becomes the <code>did</code> line for the option the learner chose at that decision (one per option, in order; the option label if there is none). <code>{picks:node}</code> becomes a sub-list of the <code>short</code> lines for what they ticked on that multi, right or wrong, unmarked. The last line is shown in bold as 'now'. Keep it to 5-8 lines and never put a fact in it the learner has not already seen.</p>
 <p><b>Attempts (v0.3).</b> A learner gets 3 attempts at the written answer - set <code>"tries"</code> on the node or the deck to change it. After each graded attempt short of pass, they see how many rubric points they missed and the coaching, then choose <b>Improve my answer</b> (their text stays in the box) or <b>Submit as is</b>. After the last attempt the button just says Continue. The last submitted answer is the one that counts for the ending, the result code and the report. Grading shows a spinner, then a score pill and criteria revealing in sequence; set <code>GRADE_DELAY = 0</code> in the exported file to make it instant.</p>
 
 <h2>Previews and exports<span class="new">v0.3</span></h2>
