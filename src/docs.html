@@ -1,3 +1,10 @@
+<h2>What changed in v0.7.1</h2>
+<ul>
+<li><b>No second Submit.</b> From a tester on a phone: after the notice question, the feedback appeared but the Submit button was still there beside Continue, so it looked like a retry. Now the notice button reads <b>Lock in my picks</b>, with 'One try - then you see why for each' beside it. Once pressed, the button goes, the feedback scrolls into view and a line says the picks are locked in. Only Continue is left.</li>
+<li><b>Written answer, plainer buttons.</b> After a graded attempt the spent 'Submit for grading' button is hidden, and 'Submit as is' is now <b>Keep this answer and continue</b>, next to <b>Improve my answer</b>. A disabled button now looks disabled.</li>
+<li><b>Ending boxes.</b> The persona card box is violet and the send box is mint, so the two read as different jobs. Both say that refreshing or closing the page loses the result. <b>Copy result</b> and <b>Save my report</b> sit beside the name box; the three mail buttons sit below the consent line.</li>
+</ul>
+
 <h2>What changed in v0.7</h2>
 <ul>
 <li><b>Rearview.</b> The engine has no Back button, on purpose. So any screen, decision, notice, written card, ending or consequence can carry <code>rearview</code>: what the learner can look back at there, picked from earlier screens. A gold <b>Rearview</b> button sits with Briefing and opens a pop-up (a sheet that slides up on a phone) with the real things - the picture (tap for full size), the post or people card, a screen's text, what they chose at a decision and what happened, or what they ticked on a notice. Close it and they are back where they were. See 'Rearview' below.</li>
@@ -87,7 +94,7 @@
  "options":[{"label":"...","sub":"...","why":"..."}],
  "correct":[0,1,3],
  "successNote":"...","missNote":"Before Friday you still need: ","to":"n3"}</pre>
-<p>Feedback names both kinds of slip: the ones they missed (after <code>missNote</code>) and the ones they picked that do not belong (after <code>extraNote</code>, default 'This one does not belong: '). Give any option an optional <code>why</code> - one short clause - and once any option has one, the feedback after Submit lists every option with what the learner did - picked it and it matters, missed it, picked it and it does not belong, rightly left out - and its <code>why</code> underneath. <code>why</code> is shown to learners; <code>reveals</code> is not.</p>
+<p>Feedback names both kinds of slip: the ones they missed (after <code>missNote</code>) and the ones they picked that do not belong (after <code>extraNote</code>, default 'This one does not belong: '). Give any option an optional <code>why</code> - one short clause - and once any option has one, the feedback after 'Lock in my picks' lists every option with what the learner did - picked it and it matters, missed it, picked it and it does not belong, rightly left out - and its <code>why</code> underneath. <code>why</code> is shown to learners; <code>reveals</code> is not.</p>
 
 <p><b>evaluate</b> - free text against a rubric. Criteria light up as they are met, and the grade arrives with coaching, not just a score. Routes to <code>toPass</code> or <code>toFail</code>.</p>
 <pre>{"type":"evaluate","step":3,"scene":"data",
@@ -126,7 +133,7 @@
  "did":{"n1":["You agreed and raised the ticket.","You said it is not the redesign.","You asked for 90 minutes."]},
  "short":{"read":["Kestrel's timeouts started Monday evening", "..."]}}</pre>
 <p><code>{did:node}</code> becomes the <code>did</code> line for the option the learner chose at that decision (one per option, in order; the option label if there is none). <code>{picks:node}</code> becomes a sub-list of the <code>short</code> lines for what they ticked on that multi, right or wrong, unmarked. The last line is shown in bold as 'now'. Keep it to 5-8 lines and never put a fact in it the learner has not already seen.</p>
-<p><b>Attempts (v0.3).</b> A learner gets 3 attempts at the written answer - set <code>"tries"</code> on the node or the deck to change it. After each graded attempt short of pass, they see how many rubric points they missed and the coaching, then choose <b>Improve my answer</b> (their text stays in the box) or <b>Submit as is</b>. After the last attempt the button just says Continue. The last submitted answer is the one that counts for the ending, the result code and the report. Grading shows a spinner, then a score pill and criteria revealing in sequence; set <code>GRADE_DELAY = 0</code> in the exported file to make it instant.</p>
+<p><b>Attempts (v0.3).</b> A learner gets 3 attempts at the written answer - set <code>"tries"</code> on the node or the deck to change it. After each graded attempt short of pass, they see how many rubric points they missed and the coaching, then choose <b>Improve my answer</b> (their text stays in the box) or <b>Keep this answer and continue</b> (v0.7.1; it was 'Submit as is'). After the last attempt the button just says Continue. The last submitted answer is the one that counts for the ending, the result code and the report. Grading shows a spinner, then a score pill and criteria revealing in sequence; set <code>GRADE_DELAY = 0</code> in the exported file to make it instant.</p>
 
 <h2>Previews and exports<span class="new">v0.3</span></h2>
 <ul>
@@ -201,7 +208,7 @@
  "media":[]}</pre>
 
 <h2>Debrief rows on any page<span class="new">v0.3</span></h2>
-<p>Endings were the only place for <code>revealed</code> rows. Now any screen, consequence, notice or written card takes them too - the same <code>[label, text]</code> pairs, drawn the same way. Learners see them once they have acted: on a screen and a consequence, below the text; on a notice card, after Submit; on a written card, once the answer is final (it passed, or no attempts are left).</p>
+<p>Endings were the only place for <code>revealed</code> rows. Now any screen, consequence, notice or written card takes them too - the same <code>[label, text]</code> pairs, drawn the same way. Learners see them once they have acted: on a screen and a consequence, below the text; on a notice card, after 'Lock in my picks'; on a written card, once the answer is final (it passed, or no attempts are left).</p>
 <pre>"revealed":[["What you noticed","The date on the logs, not the complaint count."]]</pre>
 
 <h2>Media links</h2>

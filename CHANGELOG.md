@@ -2,6 +2,14 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.7.1 - 1 Dec 2026
+
+From a tester's run on a phone.
+
+- **No second Submit on the notice.** The button stayed on screen next to Continue after the feedback, so it read as a retry. It now says **Lock in my picks**, with 'One try - then you see why for each' beside it. Once pressed it goes, the feedback scrolls into view, and a line says the picks are locked in.
+- **Written answer.** The spent 'Submit for grading' button hides once graded. 'Submit as is' is now **Keep this answer and continue**. Disabled buttons look disabled.
+- **Ending boxes.** Persona card box in violet (its button too), send box in mint, in both themes. Both warn that refreshing or closing the page loses the result. Copy result and Save my report sit beside the name box; the mail buttons sit below the consent line.
+
 ## v0.7 - 1 Dec 2026
 
 - **Rearview.** Any screen, decision, notice, written card, ending or option consequence can carry `rearview`: a list of `{from, show, label}` pointing at earlier screens (`text`, `image`, `post`, `people`, `block:<n>`, `choice`, `picks`). The learner taps Rearview and sees the real picture, post or card again in a pop-up, only from screens they have already passed. There is still no Back button, on purpose.
