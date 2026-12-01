@@ -209,6 +209,26 @@ function build(json,view){
   return s.slice(0,a)+JSON.stringify(d,null,1).replace(/<\/(script)/gi,'<\\/$1')+s.slice(b+'/*__END__*/'.length);
 }
 
+/* v0.7: Rearview must point at real things the learner can already have seen */
+var RV_SHOW=/^(text|image|post|people|choice|picks|block:.+)$/;
+function rvEdges(n){if(!n)return [];var t=[n.to,n.toPass,n.toFail];(n.choices||[]).forEach(function(c){t.push(c.to||n.to);});return t.filter(Boolean);}
+function rvReach(s,a,b){var nodes=s.nodes||{},seen={},q=rvEdges(nodes[a]);while(q.length){var x=q.shift();if(x===b)return true;if(seen[x])continue;seen[x]=1;q=q.concat(rvEdges(nodes[x]));}return false;}
+function chkRearview(s,e,p){var nodes=s.nodes||{},ends=s.endings||{};
+  var items=[];[[nodes,'node'],[ends,'ending']].forEach(function(pair){Object.keys(pair[0]).forEach(function(k){var n=pair[0][k];
+    items.push({k:k,rv:n.rearview,q:p+pair[1]+' "'+k+'" Rearview ',self:false});
+    (n.choices||[]).forEach(function(c,ci){if(c&&c.consequence)items.push({k:k,rv:c.consequence.rearview,q:p+'node "'+k+'" choice '+ci+' consequence Rearview ',self:true});});});});
+  items.forEach(function(x){var k=x.k,rv=x.rv,q=x.q;if(rv==null)return;
+    if(!Array.isArray(rv)){e.push(q+'must be a list');return;}
+    rv.forEach(function(it,i){var w=q+'item '+(i+1)+' ';if(!it||!it.from){e.push(w+'has no "from"');return;}
+      var src=nodes[it.from];if(!src){e.push(w+'points at "'+it.from+'", which is not a screen in this scenario');return;}
+      var sh=it.show||'text';if(!RV_SHOW.test(sh)){e.push(w+'has an unknown show "'+sh+'" - use text, image, post, people, block:<n>, choice or picks');return;}
+      if(it.from===k&&!x.self){e.push(w+'points at this same screen - Rearview is for earlier screens');return;}
+      if(it.from!==k&&!rvReach(s,it.from,k)){e.push(w+'points at "'+it.from+'", which the learner cannot have seen before this screen');return;}
+      if(sh==='choice'&&src.type!=='choice')e.push(w+'shows a choice, but "'+it.from+'" is not a decision');
+      if(sh==='picks'&&src.type!=='multi')e.push(w+'shows picks, but "'+it.from+'" is not a notice');
+      if(/^(image|post|people)$/.test(sh)&&!(src.blocks||[]).some(function(b){return b.type===sh;}))e.push(w+'shows '+sh+', but "'+it.from+'" has no '+sh+' block');
+      var bm=/^block:(.+)$/.exec(sh);if(bm){var bl=src.blocks||[],ok=/^\d+$/.test(bm[1])?!!bl[+bm[1]]:bl.some(function(b){return b.id===bm[1];});if(!ok)e.push(w+'shows '+sh+', but "'+it.from+'" has no such block');}
+      if(sh==='text'&&!(src.text||src.prompt||src.question))e.push(w+'shows text, but "'+it.from+'" has none');});});}
 var VALID_NODE={narrative:1,choice:1,multi:1,evaluate:1};
 function validate(json){
   var e=[];
@@ -308,7 +328,7 @@ function validate(json){
       if(n.to)walk(n.to);if(n.toPass)walk(n.toPass);if(n.toFail)walk(n.toFail);
       (n.choices||[]).forEach(function(c){walk(c.to||n.to);});
     };
-    walk(s.start);
+    walk(s.start);chkRearview(s,e,p);
     Object.keys(nodes).concat(Object.keys(ends)).forEach(function(k){
       if(!reach[k])e.push(p+'"'+k+'" is unreachable from start');});
     Object.keys(ends).forEach(function(k){

@@ -1,3 +1,13 @@
+<h2>What changed in v0.7</h2>
+<ul>
+<li><b>Rearview.</b> The engine has no Back button, on purpose. So any screen, decision, notice, written card, ending or consequence can carry <code>rearview</code>: what the learner can look back at there, picked from earlier screens. A gold <b>Rearview</b> button sits with Briefing and opens a pop-up (a sheet that slides up on a phone) with the real things - the picture (tap for full size), the post or people card, a screen's text, what they chose at a decision and what happened, or what they ticked on a notice. Close it and they are back where they were. See 'Rearview' below.</li>
+<li><b>Only what they have passed.</b> A learner sees only screens they have actually been through in this run, so Rearview can never give away a cue early.</li>
+<li><b>The highlighter.</b> The first Rearview a learner meets pulses, with a short 'New: Rearview' note (Show me / Got it), until they use it once on that device.</li>
+<li><b>Browser Back is caught.</b> In the learner's own tab, a browser Back or swipe-back opens 'Your progress will be lost' with <b>Stay and carry on</b> and <b>Leave anyway</b>, and points them to Rearview and Briefing. Closing or reloading the tab asks the browser's own 'Leave site?' until they have sent their result. Never inside this preview.</li>
+<li><b>Rearview opens are recorded.</b> The result code carries <code>rv</code> (opens per screen), the summary says 'Opened Rearview 3 times'.</li>
+<li><b>The validator checks Rearview</b> - see the list at the end.</li>
+</ul>
+
 <h2>What changed in v0.6</h2>
 <ul>
 <li><b>'Where you are' recap on the written answer.</b> An evaluate node can carry <code>recap</code>: a short list of what has happened so far, shown open above the text box. Fixed lines come from the scenario; slots are filled from the learner's own run, so the written step tests judgment, not memory. It only repeats what the learner has already seen.</li>
@@ -124,6 +134,19 @@
 <li><b>Export for trainees</b> removes <code>trainerNote</code>, <code>reveals</code> and <code>redFlags</code> everywhere, then builds the file. This is the one you send to learners.</li>
 </ul>
 
+<h2>Rearview<span class="new">v0.7</span></h2>
+<p>Any narrative, choice, multi, evaluate node, ending, or an option's <code>consequence</code>, takes an optional <code>rearview</code> list. Each item points at an earlier screen and says what to show from it.</p>
+<pre>"rearview":[
+ {"from":"numbers","show":"block:0"},                                   <span class="k">// one block, by its position on that screen</span>
+ {"from":"brief","show":"image","label":"Meera's dashboard"},          <span class="k">// every image on that screen, with your own heading</span>
+ {"from":"brief","show":"text"},                                       <span class="k">// the screen's text, prompt or question</span>
+ {"from":"n1","show":"choice"},                                        <span class="k">// what they chose there, and what happened</span>
+ {"from":"read","show":"picks"}                                        <span class="k">// what they ticked on that notice, no verdict</span>
+]</pre>
+<p><code>show</code> is <code>text</code>, <code>image</code>, <code>post</code>, <code>people</code>, <code>block:&lt;index&gt;</code>, <code>choice</code> or <code>picks</code>. <code>label</code> is optional: left out, the heading is the screen's title, or 'Your choice - &lt;step&gt;' and 'What you picked - &lt;step&gt;'. Items from the same screen sit under one heading, in the order you list them.</p>
+<p><b>Use it</b> wherever a decision depends on something shown earlier - above all a dashboard, screenshot or post the learner must read again. A notice right after a dashboard screen should always get that picture. Rearview repeats only what the learner has seen; it is never a place for a new fact. On a consequence, <code>from</code> may also be its own decision.</p>
+<p>In the Scenario tree you tick these on each card under <b>Rearview</b>, so you rarely write them by hand. 'Preview this screen' treats every earlier screen as passed, so Rearview shows there too.</p>
+
 <h2>The Briefing button - context on demand</h2>
 <p>Every choice, multi, evaluate and ending node carries a <b>Briefing</b> button. It opens what the learner has seen so far - briefing text and the consequences of their own decisions - so nobody has to scroll back while writing. The engine assembles it automatically; you only add <code>context</code> when you want to inject something extra.</p>
 <pre>"context":[{"label":"Policy note","text":"Refunds over 5000 need a second approver."}]</pre>
@@ -197,6 +220,7 @@
 <li>Every gated wrong answer carries a coaching note</li>
 <li>Every ending has a verdict</li>
 <li><code>sendTo</code> is an object (v0.3)</li>
+<li>Every <code>rearview</code> item (v0.7) points at a real, earlier screen on the path - never a later one, never the same screen (a consequence may point at its own decision) - with a known <code>show</code>, and the screen has that part: a <code>choice</code> comes from a decision, <code>picks</code> from a notice, <code>image</code>/<code>post</code>/<code>people</code>/<code>block:n</code> from a block that exists, <code>text</code> from a screen that has some</li>
 </ul>
 
 
@@ -205,6 +229,7 @@
 
 <h2>Layout</h2>
 <p>The scene is a banner, capped at roughly a fifth of the viewport, so the words get the page. If you are writing long narrative text, that is the ratio to design for - do not expect the picture to carry meaning it cannot carry.</p>
+<p><b>A picture the learner needs again</b> goes on its screen as an <code>image</code> block, not as <code>sceneImg</code>, so Rearview can show it later (v0.7).</p>
 <p><b>Your own picture, or none (v0.3).</b> Any screen, consequence or ending can take <code>"sceneImg": "https://..."</code> (with an optional <code>"sceneAlt"</code>) to replace the built-in art with your own image, or <code>"scene": "none"</code> to drop the banner. A consequence with no picture of its own uses its decision's. At scenario level, <code>"hideArt": true</code> removes the built-in art on every screen (your own pictures still show), and <code>"thumbImg"</code> replaces the card picture in the hub. Images are links, never embedded files.</p>
 <p><b>The end report (v0.3).</b> The ending screen has a folded 'See your path' diagram, and 'Save my report' downloads a page with the same diagram, then each step: the situation, what you chose, what happened, why it worked or what it cost, the stronger move where you missed it, what you noticed and missed, your written answer with what it met, and the model answer. It is built from the scenario itself - nothing extra to write.</p>
 

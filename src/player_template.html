@@ -270,6 +270,44 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
 .send .sm{font-size:12.5px;color:var(--mute);margin:8px 0 0}
 .send .callout{display:flex;gap:11px;align-items:center;margin-top:14px;padding:11px 14px;border-radius:10px;background:rgba(242,193,78,.13);border:1px solid var(--gold);color:var(--ink);font-size:14.5px;line-height:1.45}
 .send .callout svg{flex:none;color:var(--gold)}.send .callout b{color:var(--gold)}.send .callout .arr{margin-left:auto;font-size:20px;font-weight:700;color:var(--gold)}
+/* v0.7: Rearview - look back without going back */
+.aff button.rvb{border-color:var(--gold);color:var(--gold)}
+.aff button.rvb:hover{background:var(--gold);color:var(--deep)}
+.aff button.rvb.pulse{animation:rvpulse 1.6s ease-out infinite}
+@keyframes rvpulse{0%{box-shadow:0 0 0 0 rgba(242,193,78,.65)}70%{box-shadow:0 0 0 12px rgba(242,193,78,0)}100%{box-shadow:0 0 0 0 rgba(242,193,78,0)}}
+@media (prefers-reduced-motion:reduce){.aff button.rvb.pulse{animation:none;box-shadow:0 0 0 3px var(--gold)}}
+.rvtip{position:relative;max-width:420px;margin:-4px 0 16px auto;border:1px solid var(--gold);background:var(--surface);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;color:var(--body);box-shadow:0 10px 26px -14px #000}
+.rvtip:before{content:'';position:absolute;top:-7px;right:34px;width:12px;height:12px;background:var(--surface);border-left:1px solid var(--gold);border-top:1px solid var(--gold);transform:rotate(45deg)}
+.rvtip b{display:block;color:var(--gold);font-size:13px;margin-bottom:3px}
+.rvtip .row{display:flex;gap:8px;margin-top:9px}
+.rvtip button{border-radius:8px;padding:7px 12px;font-size:13.5px;font-weight:650;cursor:pointer;font-family:inherit}
+.rvtip .y{background:var(--gold);border:0;color:#2A1E00}.rvtip .n{background:none;border:1px solid var(--line);color:var(--ink)}
+.rvov{position:fixed;inset:0;z-index:50;background:rgba(10,8,22,.62);display:flex;align-items:center;justify-content:center;padding:18px}
+.rvsh{background:var(--deep);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;width:100%;max-width:780px;max-height:88vh;display:flex;flex-direction:column;box-shadow:0 30px 60px -20px #000}
+.rvhd{display:flex;gap:12px;align-items:flex-start;padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+.rvhd h3{font-family:var(--serif);font-size:20px;margin:0;color:var(--ink)}
+.rvhd p{margin:2px 0 0;font-size:13.5px;color:var(--mute)}
+.rvx{margin-left:auto;flex:none;background:var(--surface);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:7px 13px;font-size:14px;cursor:pointer;font-family:inherit}
+.rvbd{overflow:auto;padding:6px 18px 18px;-webkit-overflow-scrolling:touch}
+.rvg{padding:12px 0;border-bottom:1px dashed var(--line)}.rvg:last-child{border-bottom:0}
+.rvl{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold);margin:0 0 8px}
+.rvl i{font-style:normal;color:var(--mute);text-transform:none;letter-spacing:0;font-weight:600;margin-left:6px}
+.rvg .stext{font-size:16px;margin:0 0 10px}.rvg figure.blk{margin-bottom:10px}
+.rvg figure.blk.img img{cursor:zoom-in}
+.rvg .you{border-left:3px solid var(--gold);background:var(--surface);border-radius:0 9px 9px 0;padding:9px 13px;font-size:15.5px;color:var(--ink);margin:0 0 8px}
+.rvg .you small{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-bottom:2px}
+.rvg ul.fl{margin-top:2px}
+.rvzoom{position:fixed;inset:0;z-index:60;background:rgba(6,5,14,.92);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px;cursor:zoom-out}
+.rvzoom img{max-width:none;width:min(1600px,200%);height:auto;border-radius:6px}
+@media (min-width:900px){.rvzoom img{width:min(1600px,96vw)}}
+.rvzoom span{position:fixed;top:10px;right:12px;background:var(--gold);color:#2A1E00;font-weight:700;border-radius:8px;padding:6px 11px;font-size:13px}
+.rvnote{font-size:12.5px;color:var(--mute);margin:-4px 0 10px}
+@media (max-width:760px){.rvov{align-items:flex-end;padding:0}.rvsh{max-height:90vh;border-radius:16px 16px 0 0}}
+/* v0.7: leaving the page */
+.lvbox{max-width:460px}.lvbox .rvbd{padding:14px 18px 18px;font-size:15.5px;line-height:1.55;color:var(--body)}
+.lvbox .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.lvbox .stay{background:var(--coral);color:var(--onCoral);border:0;border-radius:9px;padding:10px 16px;font-weight:650;font-size:15px;cursor:pointer;font-family:inherit}
+.lvbox .go{background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
 </style>
 </head>
 <body>
@@ -457,7 +495,8 @@ function pillarOf(s){return s.pillar||PILLAR_OF[String(anchorOf(s)).trim().toLow
 /* ---------------------------- run ---------------------------- */
 function start(id){
   var s=byId(id);if(!s)return;
-  S={sc:id,node:null,chips:{},log:[],disabled:{},ending:null,story:[],tries:{},hist:[],here:null,inCq:null,seed:Math.floor(Math.random()*1e6)};
+  S={sc:id,node:null,chips:{},log:[],disabled:{},ending:null,story:[],tries:{},hist:[],here:null,inCq:null,seed:Math.floor(Math.random()*1e6),seen:{},rv:{},sent:0};
+  guardOn();
   document.getElementById('railTitle').textContent=s.title;
   document.getElementById('railKicker').textContent=
     anchorOf(s)?(anchorOf(s)+(s.kicker?' - '+s.kicker:'')):(s.kicker||'');
@@ -495,6 +534,7 @@ function jumpStep(i){if(!isTrainer())return;var id=firstOfStep(i);if(!id)return;
 function goTo(nodeId){
   var s=byId(S.sc),n=(s.nodes||{})[nodeId];
   if(!S.navigating&&S.here!==nodeId)remember2();
+  S.seen=S.seen||{};S.seen[nodeId]=1;
   if(S.here!==nodeId||S.navigating){S.hereLog=S.log.length;S.hereChips=JSON.parse(JSON.stringify(S.chips||{}));}S.here=nodeId;S.inCq=null;
   if(!n){ var e=(s.endings||{})[nodeId]; if(e){return showEnding(nodeId,e);} 
     stageEl.innerHTML='<p class="stext">Missing node: '+esc(nodeId)+'</p>';return;}
@@ -515,6 +555,7 @@ function affBar(n,rubricCount){
   var b='';
   if(contextBits(n).length)b+='<button data-aff="i" title="Background so far">Briefing</button>';
   if(rubricCount)b+='<button data-aff="e" id="eBtn" title="Evaluation rubric">Rubric</button>';
+  b+=rvBtn(n);
   return b?'<div class="aff">'+b+'</div>':'';
 }
 function contextBits(n){
@@ -529,8 +570,10 @@ function ctxHTML(n){
 }
 function wireAff(n){
   var bar=stageEl.querySelector('.aff');if(!bar)return;
+  rvTip(n,bar);
   Array.prototype.forEach.call(bar.querySelectorAll('button'),function(b){
     b.addEventListener('click',function(){
+      if(b.getAttribute('data-aff')==='r'){openRearview(n,b);return;}
       var t=b.getAttribute('data-aff')==='i'?document.getElementById('ctxPanel'):document.getElementById('rub');
       if(!t)return;
       var hid=b.getAttribute('data-aff')==='i'?t.classList.toggle('hidden'):t.classList.toggle('folded');
@@ -611,7 +654,8 @@ function remember(label,text){
 function renderNarrative(n){
   remember(n.title||n.eyebrow||'Earlier',withBlocks(n,n.text));
   stageOut(n,blocksHTML(n,'top')+(n.text?'<div class="stext narr">'+fmt(n.text)+'</div>':'')+blocksHTML(n,'bottom')+revHTML(n.revealed)+mediaHTML(n.media)+
-    '<button class="cont" id="go">Continue &rarr;</button>');
+    '<button class="cont" id="go">Continue &rarr;</button>',null,rvBtn(n)?'<div class="aff">'+rvBtn(n)+'</div>':'');
+  wireAff(n);
   document.getElementById('go').addEventListener('click',function(){goTo(n.to);});
 }
 
@@ -650,7 +694,8 @@ function choose(n,nodeId,i){
   stageOut({scene:cq.scene||n.scene,sceneImg:cq.sceneImg||(cq.scene?'':n.sceneImg),title:cq.title,eyebrow:cq.eyebrow,trainerNote:cqNote(c)},
     blocksHTML(cq,'top')+'<div class="stext">'+fmt(cq.text)+'</div>'+blocksHTML(cq,'bottom')+
     (cq.lesson?'<div class="lesson'+(cq.good?' good':'')+'"><b>'+(cq.good?'Why this worked':'What this cost you')+'</b>'+fmt(cq.lesson)+'</div>':'')+revHTML(cq.revealed)+
-    '<button class="cont" id="go">Continue &rarr;</button>');
+    '<button class="cont" id="go">Continue &rarr;</button>',null,rvBtn(cq)?'<div class="aff">'+rvBtn(cq)+'</div>':'');
+  wireAff(cq);
   document.getElementById('go').addEventListener('click',function(){goTo(c.to||n.to);});
 }
 
@@ -884,6 +929,7 @@ function sessionSummary(endKey,e){
       (l.missed&&l.missed.length?', short on '+list(l.missed):' - full marks'));
   });
   if(retries)L.push('Corrected course after '+retries+' wrong turn'+(retries>1?'s':''));
+  var rvN=0;Object.keys(S.rv||{}).forEach(function(k){rvN+=S.rv[k];});if(rvN)L.push('Opened Rearview '+rvN+' time'+(rvN>1?'s':''));
   L.push('Ending: '+((e&&e.title)||endKey));
   var picks=S.log.map(function(l){return l.pick+(l.score?'('+l.score+')':'');}).join('>');
   L.push('PUP|'+s.id+'|'+(anchorOf(s)||'-')+'|'+picks+'|'+endKey);
@@ -905,7 +951,7 @@ function sessionSummary(endKey,e){
 /* ---------------------------- v0.3: send to trainer ---------------------------- */
 function b64(s){try{return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}catch(x){return '';}}
 function resultObj(endKey,name){var s=byId(S.sc);
-  return {v:2,s:s.id,t:s.title,n:name||'',at:new Date().toISOString(),end:endKey,r:S.seed,
+  return {v:2,s:s.id,t:s.title,n:name||'',at:new Date().toISOString(),end:endKey,r:S.seed,rv:(S.rv&&Object.keys(S.rv).length)?S.rv:undefined,
     log:S.log.map(function(l){
       if(l.kind==='choice')return {k:'c',n:l.node,i:l.i,g:l.gated?1:0};
       if(l.kind==='multi')return {k:'m',n:l.node,sel:l.sel||[]};
@@ -972,6 +1018,7 @@ function wireSend(endKey,e){var inp=document.getElementById('lname');if(!inp)ret
     var cg=document.getElementById('cardGo');if(cg)cg.href=cardUrl(nm);}
   inp.addEventListener('input',upd);upd();
   /* every send also copies the result, so a mail page that drops a long body is one paste away */
+  ['sendGmail','sendOutlook','sendMail','sendCopy','saveRep'].forEach(function(id){var x=document.getElementById(id);if(x)x.addEventListener('click',function(){S.sent=1;});});
   ['sendGmail','sendOutlook','sendMail'].forEach(function(id){document.getElementById(id).addEventListener('click',function(){
     copyText(sendText(endKey,e,inp.value.trim()),function(){var c=document.getElementById('sendCopy');if(c)c.textContent='Copied too';});});});
   document.getElementById('sendCopy').addEventListener('click',function(){var b=this;
@@ -1069,6 +1116,92 @@ function reportHTML(endKey,e,name){var s=byId(S.sc),sec=[];
     '<h2>Your path</h2>'+pathHTML(endKey,e)+'<h2>Step by step</h2>'+sec.join('')+
     '<h2>How it ended</h2><div class="e"><b>'+esc((e&&e.title)||endKey)+'</b>'+(e&&e.moral?'<p><i>'+esc(e.moral)+'</i></p>':'')+
     '<div class="tx">'+fmt((e&&e.verdict)||'')+'</div>'+(rev?'<ul>'+rev+'</ul>':'')+'</div></body></html>';}
+
+/* =====================================================================
+   v0.7 REARVIEW - look back without going back.
+   Any screen, decision, notice, written card or ending can carry
+     "rearview":[{"from":"<node id>","show":"<what>","label":"optional heading"}]
+   show: text | image | post | people | block:<index or block id> | choice | picks
+   Only screens the learner has already passed in this run are shown (trainer view shows all, marked).
+   ===================================================================== */
+var RV_TIP_KEY='pup-rv-tip';
+function rvHas(n){return !!(n&&n.rearview&&n.rearview.length);}
+function deckHasRv(){var any=false;scenarios().forEach(function(s){[s.nodes||{},s.endings||{}].forEach(function(o){Object.keys(o).forEach(function(k){if(rvHas(o[k]))any=true;});});});return any;}
+function rvBtn(n){return rvItems(n).length?'<button data-aff="r" class="rvb" title="Look back at what you have already seen">Rearview</button>':'';}
+function rvNodeOf(id){var s=byId(S.sc)||{};return (s.nodes||{})[id]||(s.endings||{})[id]||null;}
+function rvStepLabel(n){var s=byId(S.sc)||{};return n&&typeof n.step==='number'&&s.steps?(s.steps[n.step]||''):'';}
+function rvLabelOf(id,show){var n=rvNodeOf(id)||{};
+  if(show==='choice')return 'Your choice'+(rvStepLabel(n)?' - '+rvStepLabel(n):'');
+  if(show==='picks')return 'What you picked'+(rvStepLabel(n)?' - '+rvStepLabel(n):'');
+  return n.title||n.eyebrow||rvStepLabel(n)||'Earlier';}
+function rvBlocksOf(n,show){var bl=(n&&n.blocks)||[];
+  if(show==='image'||show==='post'||show==='people')return bl.filter(function(b){return b.type===show;});
+  var m=/^block:(.+)$/.exec(show||'');if(!m)return [];
+  var k=m[1],byI=/^\d+$/.test(k)?bl[+k]:null,byId2=bl.filter(function(b){return b.id===k;})[0];return [byId2||byI].filter(Boolean);}
+function rvContent(it){var n=rvNodeOf(it.from);if(!n)return '';var sh=it.show||'text';
+  if(sh==='text'){var t=n.text||n.prompt||n.question||n.verdict||'';return t?'<div class="stext">'+fmt(t)+'</div>':'';}
+  if(sh==='choice'){var l=lastLog(it.from,'choice');if(!l||!n.choices||!n.choices[l.i])return '';var c=n.choices[l.i],cq=c.consequence||{};
+    return '<div class="you"><small>You chose</small>'+esc(c.label)+'</div>'+
+      (cq.text?'<div class="stext">'+(cq.title?'<strong>'+esc(cq.title)+'</strong>\n':'')+fmt(cq.text)+'</div>':'')+(cq.blocks||[]).map(blockHTML).join('');}
+  if(sh==='picks'){var lm=lastLog(it.from,'multi');if(!lm)return '';var sel=lm.sel||[];
+    return '<div class="you"><small>You picked</small>'+(sel.length?'<ul class="fl">'+sel.map(function(i){return '<li>'+esc((n.options[i]||{}).label||'')+'</li>';}).join('')+'</ul>':'Nothing')+'</div>';}
+  return rvBlocksOf(n,sh).map(blockHTML).join('');}
+/* what this screen's Rearview holds right now, grouped by where it came from */
+function rvItems(n){if(!rvHas(n))return [];var out=[],seen=S.seen||{},tr=isTrainer();
+  n.rearview.forEach(function(it){if(!it||!it.from)return;var ok=!!seen[it.from]||!!S.seenAll;if(!ok&&!tr)return;
+    var h=rvContent(it);if(!h&&(tr||S.seenAll)&&(!seen[it.from]||S.seenAll))h='<p class="rvnote">Fills from the learner\'s own run: in this preview the earlier screens were skipped.</p>';if(!h)return;
+    var lab=it.label||rvLabelOf(it.from,it.show),last=out[out.length-1];
+    if(last&&last.from===it.from&&last.label===lab)last.html+=h;else out.push({from:it.from,label:lab,html:h,unseen:!ok});});
+  return out;}
+function rvClose(ov,back){if(ov&&ov.parentNode)ov.parentNode.removeChild(ov);document.removeEventListener('keydown',ov._k);if(back&&back.focus)back.focus();}
+function openRearview(n,btn){var items=rvItems(n);if(!items.length)return;
+  S.rv=S.rv||{};S.rv[S.here||S.node||'end']=(S.rv[S.here||S.node||'end']||0)+1;
+  try{localStorage.setItem(RV_TIP_KEY,'1');}catch(x){}
+  var tip=stageEl.querySelector('.rvtip');if(tip)tip.parentNode.removeChild(tip);if(btn)btn.classList.remove('pulse');
+  var hasImg=items.some(function(x){return /figure class="blk img"/.test(x.html)&&/<img /.test(x.html);});
+  var ov=el('<div class="rvov" role="dialog" aria-modal="true" aria-labelledby="rvT"><div class="rvsh"><div class="rvhd"><div><h3 id="rvT">Rearview</h3>'+
+    '<p>What you have already seen, picked out for this moment.'+(hasImg?' Tap a picture to see it full size.':'')+' Close it to carry on from here.</p></div>'+
+    '<button class="rvx" type="button">Close</button></div><div class="rvbd">'+
+    items.map(function(x){return '<section class="rvg"><div class="rvl">'+esc(x.label)+(x.unseen?'<i>not seen yet in this run - trainer view</i>':'')+'</div>'+x.html+'</section>';}).join('')+
+    '</div></div></div>');
+  document.body.appendChild(ov);
+  var x=ov.querySelector('.rvx');x.focus();x.addEventListener('click',function(){rvClose(ov,btn);});
+  ov.addEventListener('click',function(e){if(e.target===ov)rvClose(ov,btn);
+    var im=e.target.closest&&e.target.closest('.rvg figure.blk.img img');if(im)rvZoom(im);});
+  ov._k=function(e){if(e.key==='Escape'&&!document.querySelector('.rvzoom'))rvClose(ov,btn);};document.addEventListener('keydown',ov._k);}
+function rvZoom(im){var z=el('<div class="rvzoom" role="dialog" aria-label="Picture, full size"><img alt=""><span>Tap to close</span></div>');
+  z.querySelector('img').src=im.src;z.querySelector('img').alt=im.alt||'';document.body.appendChild(z);
+  var k=function(e){if(e.key==='Escape')shut();};var shut=function(){if(z.parentNode)z.parentNode.removeChild(z);document.removeEventListener('keydown',k);};
+  z.addEventListener('click',shut);document.addEventListener('keydown',k);}
+/* the highlighter: the first Rearview a learner meets pulses and explains itself, until they use it once */
+function rvTip(n,bar){var b=bar.querySelector('.rvb');if(!b)return;var done=0;try{done=localStorage.getItem(RV_TIP_KEY)==='1';}catch(x){}
+  if(done||S.rvTipOff)return;b.classList.add('pulse');
+  var t=el('<div class="rvtip" role="note"><b>New: Rearview</b>Need to look at something again - a picture, the people, what you chose? Tap <strong>Rearview</strong>. It opens on top of this screen, so you lose nothing.'+
+    '<div class="row"><button class="y" type="button">Show me</button><button class="n" type="button">Got it</button></div></div>');
+  var ph=bar.closest('.phead');(ph||bar).insertAdjacentElement('afterend',t);
+  t.querySelector('.y').addEventListener('click',function(){openRearview(n,b);});
+  t.querySelector('.n').addEventListener('click',function(){S.rvTipOff=1;b.classList.remove('pulse');if(t.parentNode)t.parentNode.removeChild(t);});}
+
+/* ---------------------------- v0.7: browser Back ----------------------------
+   The engine has no Back button on purpose. A browser Back (or a swipe back) would drop the learner's run,
+   so the first one is caught and explained. Only in the learner's own tab, never inside a preview frame. */
+var GUARD={on:false,leaving:false};
+function topWin(){try{return window.top===window;}catch(x){return false;}}
+function inRun(){return !!(S&&S.sc&&playerEl&&!playerEl.classList.contains('hidden')&&(S.log.length||S.here));}
+function guardOn(){if(GUARD.on||!topWin())return;try{history.pushState({pup:1},'',location.href);GUARD.on=true;}catch(x){}}
+window.addEventListener('popstate',function(){if(!GUARD.on||GUARD.leaving)return;
+  if(!inRun()){GUARD.leaving=true;history.back();return;}
+  try{history.pushState({pup:1},'',location.href);}catch(x){}showLeave();});
+window.addEventListener('beforeunload',function(e){if(GUARD.leaving||!topWin()||!inRun()||(S.ending&&S.sent))return;e.preventDefault();e.returnValue='';return '';});
+function showLeave(){if(document.querySelector('.lvov'))return;var rv=deckHasRv();
+  var ov=el('<div class="rvov lvov" role="alertdialog" aria-modal="true" aria-labelledby="lvT"><div class="rvsh lvbox"><div class="rvhd"><div><h3 id="lvT">Your progress will be lost</h3></div></div><div class="rvbd">'+
+    'If you go back, everything you have done in this scenario is lost and you start again from the first screen.<br><br>'+
+    'To look at what has happened so far, stay here and use '+(rv?'<strong>Rearview</strong> or ':'')+'<strong>Briefing</strong> at the top of the screen.'+
+    '<div class="row"><button class="stay" type="button">Stay and carry on</button><button class="go" type="button">Leave anyway</button></div></div></div></div>');
+  document.body.appendChild(ov);var st=ov.querySelector('.stay');st.focus();
+  var k=function(e){if(e.key==='Escape')stay();};var stay=function(){if(ov.parentNode)ov.parentNode.removeChild(ov);document.removeEventListener('keydown',k);};
+  st.addEventListener('click',stay);document.addEventListener('keydown',k);
+  ov.querySelector('.go').addEventListener('click',function(){GUARD.leaving=true;stay();history.go(-2);});}
 
 renderHub();
 </script>
