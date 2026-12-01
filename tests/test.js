@@ -86,7 +86,7 @@ const weak='We will notify the customer promptly after approval.';
 d.getElementById('ans').value=weak;
 d.getElementById('sub').click();
 ok(!!d.getElementById('retry')&&d.getElementById('retry').textContent==='Improve my answer','v0.3: improve offered on fail');
-ok(d.getElementById('go')&&d.getElementById('go').textContent==='Submit as is','v0.3: or submit as it is');
+ok(d.getElementById('go')&&d.getElementById('go').textContent==='Keep this answer and continue','v0.7.1: or keep this answer and continue');
 ok(/^You met \d of 3 rubric points - \d missed\./.test(d.querySelector('#fb .aifb').textContent),'v0.3: says how many rubric points were missed');
 ok(d.querySelector('#fb .tleft').textContent.includes('2 more attempts'),'v0.3: says how many attempts are left');
 ok(d.querySelector('#fb .aifb').textContent.includes('name the channel that actually fires'),'coach sentence names the mechanism');
