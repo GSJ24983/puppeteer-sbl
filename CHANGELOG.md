@@ -2,6 +2,13 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.7 - 1 Dec 2026
+
+- **Rearview.** Any screen, decision, notice, written card, ending or option consequence can carry `rearview`: a list of `{from, show, label}` pointing at earlier screens (`text`, `image`, `post`, `people`, `block:<n>`, `choice`, `picks`). The learner taps Rearview and sees the real picture, post or card again in a pop-up, only from screens they have already passed. There is still no Back button, on purpose.
+- **Highlighter.** The first Rearview a learner meets pulses with a short 'New: Rearview' note until they use it once.
+- **Browser Back is caught.** A Back or swipe-back asks before losing the run and points to Rearview and Briefing.
+- The result code records Rearview opens (`rv`), and the validator checks every Rearview item points at a real, earlier screen.
+
 ## v0.6 - 30 Nov 2026
 
 - **'Where you are' recap** above the written answer (`recap` on an evaluate node): fixed story lines plus slots filled from the learner's own choices (`{did:node}`) and picks (`{picks:node}`).
