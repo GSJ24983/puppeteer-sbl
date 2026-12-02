@@ -2,6 +2,15 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.7.2 - 2 Dec 2026
+
+So a learner who finishes and then loses the page does not lose the result.
+
+- **Finished result kept on the device.** At the ending, the result is saved in the learner's own browser (local storage), on that device only; nothing is sent until they send it. Opening the same link again on that device returns to their ending, with a 'Welcome back' line showing when it is from. **Run it again** clears it. Kept for 30 days, and tied to the scenario's content, so a changed export starts fresh.
+- **Ending notes say what is true.** 'Refreshing or closing loses your result' becomes 'kept on this device only ... open the same link again', in both the send box and the persona card box. Where the browser blocks storage, the old warning stays.
+- **No leave prompt at a kept ending.** Mid-run progress is still not kept, and still warns.
+- Not in trainer view, the Studio preview or the builder preview.
+
 ## v0.7.1 - 1 Dec 2026
 
 From a tester's run on a phone.
