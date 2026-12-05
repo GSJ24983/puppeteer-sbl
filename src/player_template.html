@@ -329,6 +329,12 @@ html[data-theme=light]{--trBg:#241D47;--trInk:#F3F0FF;--trHead:#F2C14E;--trLine:
 .tnote b{color:var(--trHead)}
 .tsub{background:var(--trBg);color:var(--trInk);border:1px solid var(--trLine);border-radius:8px;padding:7px 10px;margin-top:9px}
 .redline{background:var(--trBg);color:var(--trInk)}
+/* the rubric shows only in trainer view (or when a scenario sets showRubric), so it gets the trainer colours there */
+html:has(.tview) .rubric .crit{background:var(--trBg);color:var(--trInk);border-color:var(--trLine)}
+html:has(.tview) .rubric .crit .mk{border-color:var(--trHead)}
+html:has(.tview) .rubric .crit.met{border-color:var(--teal)}
+html:has(.tview) .rubric .crit.met .mk{border-color:var(--teal)}
+.redline .rlp{color:var(--trInk);border-color:var(--trLine)}
 </style>
 </head>
 <body>

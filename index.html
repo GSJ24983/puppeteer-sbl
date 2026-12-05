@@ -508,6 +508,12 @@ html[data-theme=light]{--trBg:#241D47;--trInk:#F3F0FF;--trHead:#F2C14E;--trLine:
 .tnote b{color:var(--trHead)}
 .tsub{background:var(--trBg);color:var(--trInk);border:1px solid var(--trLine);border-radius:8px;padding:7px 10px;margin-top:9px}
 .redline{background:var(--trBg);color:var(--trInk)}
+/* the rubric shows only in trainer view (or when a scenario sets showRubric), so it gets the trainer colours there */
+html:has(.tview) .rubric .crit{background:var(--trBg);color:var(--trInk);border-color:var(--trLine)}
+html:has(.tview) .rubric .crit .mk{border-color:var(--trHead)}
+html:has(.tview) .rubric .crit.met{border-color:var(--teal)}
+html:has(.tview) .rubric .crit.met .mk{border-color:var(--teal)}
+.redline .rlp{color:var(--trInk);border-color:var(--trLine)}
 </style>
 </head>
 <body>
@@ -1811,7 +1817,7 @@ renderHub();
 </script>
 <script type="text/plain" id="docsrc"><h2>What changed in v0.7.3</h2>
 <ul>
-<li><b>Trainer notes stand out.</b> In trainer view, everything only the trainer sees - the 'For the trainer' boxes, the Expert move / Trap and Must pick / Leave out lines under options, and the red line in the rubric - is drawn in the opposite theme: light on the dark theme, dark on the light theme. Learner text is unchanged, so the two never blur together on a projector.</li>
+<li><b>Trainer notes stand out.</b> In trainer view, everything only the trainer sees - the 'For the trainer' boxes, the Expert move / Trap and Must pick / Leave out lines under options, the rubric criteria and the red line in the rubric - is drawn in the opposite theme: light on the dark theme, dark on the light theme. Learner text is unchanged, so the two never blur together on a projector.</li>
 </ul>
 
 <h2>What changed in v0.7.2</h2>
