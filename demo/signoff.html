@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Puppeteer engine v0.7.2">
+<meta name="generator" content="Puppeteer engine v0.7.3">
 <meta name="robots" content="noindex, nofollow">
 <title>The Puppeteer - The Requirement That Wasn't</title>
 <style>
@@ -322,6 +322,13 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
 .lvbox .row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
 .lvbox .stay{background:var(--coral);color:var(--onCoral);border:0;border-radius:9px;padding:10px 16px;font-weight:650;font-size:15px;cursor:pointer;font-family:inherit}
 .lvbox .go{background:none;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:10px 16px;font-size:15px;cursor:pointer;font-family:inherit}
+/* v0.7.3: trainer-only text in the opposite theme, so it stands out from what learners see */
+:root{--trBg:#FFF4D2;--trInk:#1B1636;--trHead:#7A4F00;--trLine:#E3AE2F}
+html[data-theme=light]{--trBg:#241D47;--trInk:#F3F0FF;--trHead:#F2C14E;--trLine:#F2C14E}
+.tnote{background:var(--trBg);color:var(--trInk);border:1.5px solid var(--trLine)}
+.tnote b{color:var(--trHead)}
+.tsub{background:var(--trBg);color:var(--trInk);border:1px solid var(--trLine);border-radius:8px;padding:7px 10px;margin-top:9px}
+.redline{background:var(--trBg);color:var(--trInk)}
 </style>
 </head>
 <body>
@@ -336,7 +343,7 @@ figure.blk.img .b-cap{font-weight:400;margin:8px 6px 2px}
       <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
     </svg>
     <h1 id="deckTitle">The Puppeteer</h1>
-    <span class="sub" title="Puppeteer engine v0.7.2">Learn by deciding</span>
+    <span class="sub" title="Puppeteer engine v0.7.3">Learn by deciding</span>
     <button class="themeBtn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
         <circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
