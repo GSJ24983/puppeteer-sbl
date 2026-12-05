@@ -1129,7 +1129,8 @@ function reportHTML(endKey,e,name){var s=byId(S.sc),sec=[];
         return '<li><b>'+esc(o.label)+'</b><br><span class="mk">'+mark+'</span>'+(o.why?'<br>'+esc(o.why):'')+'</li>';}).join('')+'</ul>');}
     if(x.kind==='written'){var met=l.met||[],miss=[];
       sec.push(h+(n.question?'<div class="sit">'+(n.speaker?'<b>'+esc(n.speaker)+':</b> ':'')+fmt(n.question)+'</div>':n.prompt?'<div class="sit">'+fmt(n.prompt)+'</div>':'')+
-        '<p><b>What you wrote</b></p><blockquote>'+esc(l.answer||'')+'</blockquote><ul class="ms">'+
+        '<p><b>What you wrote</b></p><blockquote>'+esc(l.answer||'')+'</blockquote>'+
+        '<p class="mk">'+(l.tries||1)+' attempt'+((l.tries||1)>1?'s':'')+'</p><ul class="ms">'+
         (n.criteria||[]).map(function(c,i){if(!met[i]&&c.coach)miss.push(c.coach);
           return '<li>'+(met[i]?'&#10003; ':'&#9675; ')+esc(c.label)+'</li>';}).join('')+'</ul>'+
         (miss.length?'<div class="cq trap"><b>To make it stronger</b><p>'+esc((n.coachLead||'Next time, ')+miss.join('; and '))+'.</p></div>':'')+
@@ -1142,7 +1143,7 @@ function reportHTML(endKey,e,name){var s=byId(S.sc),sec=[];
     '.cq{border-left:4px solid #6B6F8A;padding:6px 14px;margin:10px 0;background:#FAFBFD}.cq.good{border-left-color:#0E7C6B}.cq.trap{border-left-color:#E4613F}'+
     '.cq p,.tx{margin:2px 0 8px;white-space:pre-line}.fl{white-space:normal;margin:6px 0 10px;padding-left:22px}u.ul{text-underline-offset:3px}.alt{color:#0E7C6B}blockquote{margin:6px 0;padding:8px 14px;border-left:3px solid #CFDDEC;white-space:pre-line;color:#22364F}'+
     '.ms{padding-left:18px}.ms li{margin:6px 0}.mk{font-size:13px;color:#5C7288}details{margin:10px 0}summary{cursor:pointer;font-weight:600}'+
-    '.e{border:2px solid #10233B;border-radius:10px;padding:10px 16px;margin:20px 0}.e p{white-space:pre-line}'+
+    '.e{border:2px solid #10233B;border-radius:10px;padding:10px 16px;margin:20px 0}.e p{white-space:pre-line}.ft{margin-top:28px;font-size:13px}'+
     '@media print{.pth .pa{height:12px}}'+PATHCSS;
   return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+
     esc(s.title)+' - my report</title><style>'+css+'</style></head><body><h1>'+esc(s.title)+'</h1><p class="m">'+
@@ -1150,7 +1151,13 @@ function reportHTML(endKey,e,name){var s=byId(S.sc),sec=[];
     (anchorOf(s)?'<p class="m">'+esc(anchorOf(s))+(s.behaviour?' - '+esc(s.behaviour):'')+'</p>':'')+
     '<h2>Your path</h2>'+pathHTML(endKey,e)+'<h2>Step by step</h2>'+sec.join('')+
     '<h2>How it ended</h2><div class="e"><b>'+esc((e&&e.title)||endKey)+'</b>'+(e&&e.moral?'<p><i>'+esc(e.moral)+'</i></p>':'')+
-    '<div class="tx">'+fmt((e&&e.verdict)||'')+'</div>'+(rev?'<ul>'+rev+'</ul>':'')+'</div></body></html>';}
+    '<div class="tx">'+fmt((e&&e.verdict)||'')+'</div>'+(rev?'<ul>'+rev+'</ul>':'')+'</div>'+
+    '<p class="m ft">This file also carries your result code, so you can send it to your trainer for your Swanubhava Revelation.</p>'+
+    reportCodes(endKey,name)+'</body></html>';}
+/* v0.7.4: the saved report carries the result code and the card code, so a trainer can open the file in the Studio
+   and make the Revelation from it. Hidden: a data block, never run. Same content as the code in the send box. */
+function reportCodes(endKey,name){var o={v:1,code:resultCode(endKey,name)},c=cardCode(endKey,name);if(c)o.card=c;
+  return '<script type="application/json" id="pup-result">'+JSON.stringify(o).replace(/</g,'\\u003c')+'<'+'/script>';}
 
 /* =====================================================================
    v0.7 REARVIEW - look back without going back.

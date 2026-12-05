@@ -170,6 +170,8 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
         <button class="btn" id="btnClear">Clear</button>
         <button class="btn" id="btnOpenFile" title="Pick a scenario file you exported - from the builder or this Studio. Its scenario joins the JSON on the left.">Open scenario file</button>
         <input type="file" id="fileIn" accept=".html,.htm,.json" multiple hidden>
+        <button class="btn" id="btnOpenRep" title="Pick the 'my report' pages learners saved at the end of a scenario. Their results join the box above.">Open saved report</button>
+        <input type="file" id="repIn" accept=".html,.htm" multiple hidden>
         <span class="dnote" id="dashCount"></span>
       </div>
       <div id="dashOut"></div>
@@ -420,6 +422,67 @@ function openFiles(files){var list=Array.prototype.slice.call(files||[]);if(!lis
     if(D.results&&D.results.length)renderDash();
     document.getElementById('fileIn').value='';}}
 
+/* ---------------------------- v0.7.4: open a learner's saved report ----------------------------
+   'Save my report' downloads a page the learner keeps. From v0.7.4 that page carries the result code and the card code,
+   so it reads exactly. An older report has neither: it is read by matching its text against the scenario loaded on the left -
+   the choices, the picks, the written answer, the criteria and the ending. What an older report never held is marked,
+   never guessed: rp:1 on the result, no attempt count, and the Revelation assigns the card and says so. */
+function repText(el){return el?String(el.textContent||'').replace(/\s+/g,' ').trim():'';}
+function repSame(a,b){return repText({textContent:a})===repText({textContent:b});}
+function reportResult(html,deck,fileDate){var doc=new DOMParser().parseFromString(String(html||''),'text/html');
+  var box=doc.getElementById('pup-result');
+  if(box){var o;try{o=JSON.parse(box.textContent);}catch(x){o=null;}
+    if(o&&/^PUP2:/.test(o.code||'')){var r=unb64(o.code.slice(5));if(r&&r.s&&r.log)return {code:o.code,card:o.card||'',r:r,exact:true};}}
+  var title=repText(doc.querySelector('h1'));if(!title)throw new Error('this is not a saved Puppeteer report');
+  var s=((deck&&deck.scenarios)||[]).filter(function(x){return repSame(x.title,title);})[0];
+  if(!s)throw new Error('its scenario, \''+title+'\', is not loaded on the left - open its scenario file first');
+  var nodes=s.nodes||{},used={},log=[],miss=[];
+  var mline=repText(doc.querySelector('p.m')),dash=mline.lastIndexOf(' - '),name=dash>0?mline.slice(0,dash).trim():'';
+  /* the 'Step by step' part: each h3 starts a step, up to the next h3 or h2 */
+  var steps=[],cur=null,h2=[].filter.call(doc.querySelectorAll('h2'),function(x){return repText(x)==='Step by step';})[0];
+  for(var el=h2?h2.nextElementSibling:null;el&&el.tagName!=='H2';el=el.nextElementSibling){
+    if(el.tagName==='H3'){cur={label:repText(el),els:[]};steps.push(cur);}else if(cur)cur.els.push(el);}
+  var find=function(test){var k=Object.keys(nodes).filter(function(id){return !used[id]&&test(nodes[id]);})[0];if(k)used[k]=1;return k;};
+  var idxOf=function(list,text){for(var i=0;i<list.length;i++)if(repSame(list[i].label,text))return i;return -1;};
+  steps.forEach(function(st){var ps=st.els.filter(function(e){return e.tagName==='P';}),get=function(lab){
+      var p=ps.filter(function(e){var b=e.querySelector('b');return b&&repText(b)===lab;})[0];return p?repText(p).slice(lab.length).trim():null;};
+    var chose=get('You chose:'),ul=st.els.filter(function(e){return e.tagName==='UL'&&e.classList.contains('ms');})[0],bq=st.els.filter(function(e){return e.tagName==='BLOCKQUOTE';})[0];
+    if(chose!=null){var id=find(function(n){return n.type==='choice'&&idxOf(n.choices||[],chose)>-1;});
+      if(!id){miss.push(st.label+': \''+chose+'\'');return;}
+      var n=nodes[id],tried=get('You first tried:');
+      if(tried)(n.choices||[]).forEach(function(c,i){if(repText({textContent:tried}).indexOf(repText({textContent:c.label}))>-1)log.push({k:'c',n:id,i:i,g:1});});
+      log.push({k:'c',n:id,i:idxOf(n.choices,chose),g:0});return;}
+    if(bq&&ul){var crit=[].map.call(ul.querySelectorAll('li'),function(li){var t=repText(li);return {met:t.charAt(0)==='✓',label:t.replace(/^[✓○]\s*/,'')};});
+      var id2=find(function(n){return n.type==='evaluate'&&(n.criteria||[]).length===crit.length&&crit.every(function(c,i){return repSame(n.criteria[i].label,c.label);});});
+      if(!id2){miss.push(st.label+': the written answer\'s criteria');return;}
+      var at=st.els.filter(function(e){return e.tagName==='P'&&e.classList.contains('mk');})[0],tr=at?parseInt(repText(at),10):0;
+      var w={k:'w',n:id2,met:crit.map(function(c){return c.met?1:0;}),mu:0,a:String(bq.textContent||'')};if(tr>0)w.tr=tr;log.push(w);return;}
+    if(ul){var items=[].map.call(ul.querySelectorAll('li'),function(li){return {label:repText(li.querySelector('b')),mark:repText(li.querySelector('.mk'))};});
+      var id3=find(function(n){return n.type==='multi'&&(n.options||[]).length===items.length&&items.every(function(x,i){return repSame(n.options[i].label,x.label);});});
+      if(!id3){miss.push(st.label+': the options to pick');return;}
+      log.push({k:'m',n:id3,sel:items.map(function(x,i){return /^[✓✗]/.test(x.mark)?i:-1;}).filter(function(i){return i>-1;})});return;}
+    miss.push(st.label);});
+  var eh=[].filter.call(doc.querySelectorAll('h2'),function(x){return repText(x)==='How it ended';})[0],eb=eh&&eh.nextElementSibling&&eh.nextElementSibling.querySelector('b');
+  var end=Object.keys(s.endings||{}).filter(function(k){return eb&&repSame(s.endings[k].title||k,repText(eb));})[0];
+  if(!end)miss.push('the ending'+(eb?' \''+repText(eb)+'\'':''));
+  if(miss.length)throw new Error('it does not match the scenario loaded on the left (the scenario may have changed since). Not matched: '+miss.join('; '));
+  var r={v:2,s:s.id,t:s.title,n:name,at:fileDate||new Date().toISOString(),end:end,rp:1,log:log};
+  return {code:'PUP2:'+b64(JSON.stringify(r)),card:'',r:r,exact:false};}
+function openReports(files){var list=Array.prototype.slice.call(files||[]);if(!list.length)return;
+  var lines=[],notes=[],left=list.length,deck=curDeck();
+  list.forEach(function(f){var rd=new FileReader();
+    rd.onload=function(){try{var got=reportResult(rd.result,deck,f.lastModified?new Date(f.lastModified).toISOString():'');
+        lines.push((got.r.n||f.name)+' (saved report'+(got.exact?'':', older format')+'): '+got.code+(got.card?'\n'+got.card:''));
+        notes.push((got.r.n||f.name)+(got.exact?'':' - older report: no card or attempt count on record, so the card is assigned and attempts show as not recorded'));}
+      catch(ex){notes.push(f.name+' could not be read: '+ex.message);}
+      if(--left===0)done();};
+    rd.onerror=function(){notes.push(f.name+' could not be read');if(--left===0)done();};
+    rd.readAsText(f);});
+  function done(){var ta=document.getElementById('resIn');
+    if(lines.length){ta.value=(ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n':'')+lines.join('\n\n');D.results=parseResults(ta.value);D.open=null;renderDash();}
+    tipEl.textContent='Saved reports: '+notes.join('; ')+'.';tipEl.classList.remove('hidden');
+    document.getElementById('repIn').value='';}}
+
 /* ---------------------------- learner result (trainee edition: one learner, one scenario) ---------------------------- */
 var D={results:[],open:null};
 function b64(s){try{return btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}catch(x){return '';}}
@@ -429,6 +492,7 @@ function parseResults(txt){var out=[],seen={},m,re=/PUP2:([A-Za-z0-9_-]+)/g;
 function curDeck(){try{return JSON.parse(srcEl.value);}catch(x){return null;}}
 function choiceGood(n,c){var any=(n.choices||[]).some(function(x){return x.consequence&&x.consequence.good;});
   if(c.consequence&&c.consequence.good)return true;if(any)return false;if(n.gate)return c.correct!==false;return null;}
+function triesTxt(l){return l.tr?l.tr+' attempt'+(l.tr>1?'s':''):'attempts not recorded';}
 function cutP(x,n){x=String(x||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();if(x.length<=n)return x;var c=x.slice(0,n),i=c.lastIndexOf('. ');
   return i>50?c.slice(0,i+1):c.replace(/\s\S*$/,'')+' ...';}
 function pathOf(s,r){var nodes=s.nodes||{},seen={},grp=[],out=[];
@@ -448,7 +512,7 @@ function pathOf(s,r){var nodes=s.nodes||{},seen={},grp=[],out=[];
           return p&&m?'<span class="pc hit">&#10003; '+x+'</span>':p?'<span class="pc extra">&#10007; '+x+'</span>':m?'<span class="pc miss">missed: '+x+'</span>':'';}).join('')+'</div></div>');}
     if(l.k==='w'){var met=l.met||[];
       out.push('<div class="pn">'+hd+'<div class="pq">Final answer met '+met.filter(Boolean).length+' of '+(n.criteria||[]).length+
-        ' - '+(l.tr||1)+' attempt'+((l.tr||1)>1?'s':'')+'</div><div class="po">'+(n.criteria||[]).map(function(c,i){
+        ' - '+triesTxt(l)+'</div><div class="po">'+(n.criteria||[]).map(function(c,i){
           return '<span class="pc '+(met[i]?'hit':'miss')+'">'+(met[i]?'&#10003; ':'')+esc(c.hint||cutP(c.label,36))+'</span>';}).join('')+'</div></div>');}
     out.push('<div class="pa"></div>');});
   var e=(s.endings||{})[r.end]||{};
@@ -460,7 +524,7 @@ function plain(s,r){var nodes=s.nodes||{},h='<dl class="drill">';
     if(l.k==='m'){var need=n.correct||[],sel=l.sel||[],opts=n.options||[];
       var miss=need.filter(function(i){return sel.indexOf(i)<0;}).map(function(i){return opts[i]?opts[i].label:'?';});
       h+='<dt>Noticing - '+esc(cutP(n.prompt,96))+'</dt><dd>'+(need.length-miss.length)+' of '+need.length+(miss.length?'\nMissed: '+esc(miss.join('; ')):'')+'</dd>';}
-    if(l.k==='w'){h+='<dt>Written - '+(l.tr||1)+' attempt'+((l.tr||1)>1?'s':'')+'</dt><dd>'+esc(l.a)+'\n\n'+
+    if(l.k==='w'){h+='<dt>Written - '+triesTxt(l)+'</dt><dd>'+esc(l.a)+'\n\n'+
       (n.criteria||[]).map(function(c,i){return ((l.met||[])[i]?'[met] ':'[not yet] ')+esc(c.label);}).join('\n')+'</dd>';}});
   return h+'</dl>';}
 function renderDash(){var box=document.getElementById('dashOut'),deck=curDeck(),cnt=document.getElementById('dashCount');
@@ -476,6 +540,8 @@ function renderDash(){var box=document.getElementById('dashOut'),deck=curDeck(),
 document.getElementById('btnRun').addEventListener('click',run);
 document.getElementById('btnOpenFile').addEventListener('click',function(){document.getElementById('fileIn').click();});
 document.getElementById('fileIn').addEventListener('change',function(){openFiles(this.files);});
+document.getElementById('btnOpenRep').addEventListener('click',function(){document.getElementById('repIn').click();});
+document.getElementById('repIn').addEventListener('change',function(){openReports(this.files);});
 document.getElementById('btnExportT').addEventListener('click',function(){download('trainee');});
 document.getElementById('btnSample').addEventListener('click',function(){
   srcEl.value=JSON.stringify(JSON.parse(document.getElementById('sample').textContent),null,2);run();});

@@ -2,6 +2,14 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.7.4 - 5 Dec 2026
+
+So a learner's saved report is enough to read their result.
+
+- **The saved report carries the result.** The 'my report' page now holds the result code and the persona card code in a hidden data block, the same codes the send box copies. It also shows the attempt count under the written answer, and a line saying the file can go to the trainer.
+- **Open saved report** on the Learner result tab. Reports from v0.7.4 on read exactly. Older reports are read by matching their text against the loaded scenario, and say 'attempts not recorded' instead of guessing. A report that no longer matches the scenario is refused, naming the step.
+- (v0.7.3 changed only the trainer edition.)
+
 ## v0.7.2 - 2 Dec 2026
 
 So a learner who finishes and then loses the page does not lose the result.
