@@ -135,7 +135,7 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
     <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
   </svg>
   <h1>Puppeteer Studio</h1>
-  <span class="st" title="Studio and engine version">v0.7.4</span>
+  <span class="st" title="Studio and engine version">v0.7.5</span>
   <span class="st" title="Builds scenarios and trainee files, and reads one learner's result. The trainer edition is separate.">trainee edition</span>
   <span class="st" id="status">ready</span>
   <span class="sp"></span>
@@ -184,7 +184,7 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Puppeteer engine v0.7.4">
+<meta name="generator" content="Puppeteer engine v0.7.5">
 <meta name="robots" content="noindex, nofollow">
 <title>__DECK_TITLE__</title>
 <style>
@@ -363,6 +363,12 @@ textarea:focus{border-color:var(--lav);outline:none}
 .moral{font-family:var(--serif);font-size:23px;font-style:italic;color:var(--gold);margin:0 0 14px;max-width:60ch}
 /* authored line breaks (\n in the JSON) show as line breaks; long lines still wrap */
 .stext,.lesson,.prompt,.vpq,.moral,.aifb,.ctx .bit,.revealed li span:last-child{white-space:pre-line}
+details.fold{margin:6px 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);white-space:normal}
+details.fold>summary{cursor:pointer;padding:10px 14px;font-weight:650;color:var(--ink);list-style-position:inside}
+details.fold>summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+details.fold[open]>summary{border-bottom:1px solid var(--line)}
+.foldb{padding:10px 14px 4px;white-space:pre-line}
+@media print{details.fold>.foldb{display:block}}
 .fl{margin:6px 0 14px;padding-left:24px;white-space:normal}.fl li{margin:5px 0;padding-left:2px}
 ol.fl li::marker{font-weight:600;color:var(--mute)}ul.fl li::marker{color:var(--coral)}
 u.ul{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;color:inherit}
@@ -530,7 +536,7 @@ html:has(.tview) .rubric .crit.met .mk{border-color:var(--teal)}
       <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
     </svg>
     <h1 id="deckTitle">The Puppeteer</h1>
-    <span class="sub" title="Puppeteer engine v0.7.4">Learn by deciding</span>
+    <span class="sub" title="Puppeteer engine v0.7.5">Learn by deciding</span>
     <button class="themeBtn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
         <circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
@@ -651,9 +657,21 @@ function inl(s){return esc(s).replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'<strong>$1<
   .replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1<u class="ul">$2</u>');}
 /* older files wrote <b>..</b> in modelExplain: read it as **..** so both work, and nothing else is ever treated as HTML */
 function oldBold(s){return String(s==null?'':s).replace(/<\s*(b|strong)\s*>/gi,'**').replace(/<\s*\/\s*(b|strong)\s*>/gi,'**');}
-function plainTxt(s){return String(s==null?'':s).replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2');}
+function plainTxt(s){return unfold(s).replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2');}
 var BUL=/^\s*[-•]\s+(.*)$/,NUM=/^\s*(\d+)[.)]\s+(.*)$/;
-function fmt(s){var L=String(s==null?'':s).split('\n'),parts=[],cur=null,txt=[],m,i,j;
+/* v0.7.5: a collapsible section in any authored text. A line '[+] Heading' starts one, folded; '[-] Heading' starts one, open;
+   a line '[/]' ends it (or the end of the text does). The learner taps the heading to open or close it. */
+var FOLD=/^\s*\[([+-])\]\s*(.*)$/,FOLDEND=/^\s*\[\/\]\s*$/;
+function unfold(s){return String(s==null?'':s).split('\n').filter(function(l){return !FOLDEND.test(l);}).map(function(l){var m=l.match(FOLD);return m?(m[2]||'More'):l;}).join('\n');}
+function fmt(s){var L=String(s==null?'':s).split('\n'),out='',buf=[],fold=null;
+  var flush=function(){var body=fmtBody(buf.join('\n'));buf=[];
+    if(fold)out+='<details class="fold"'+(fold.open?' open':'')+'><summary>'+inl(fold.head||'More')+'</summary><div class="foldb">'+body+'</div></details>';else out+=body;};
+  L.forEach(function(l){var m=l.match(FOLD);
+    if(m){flush();fold={open:m[1]==='-',head:m[2]};return;}
+    if(FOLDEND.test(l)){flush();fold=null;return;}
+    buf.push(l);});
+  flush();return out;}
+function fmtBody(s){var L=String(s==null?'':s).split('\n'),parts=[],cur=null,txt=[],m,i,j;
   var endText=function(){if(txt.length){parts.push({t:txt.join('\n')});txt=[];}};
   for(i=0;i<L.length;i++){var ln=L[i];
     if((m=ln.match(BUL))){endText();if(!cur||cur.k!=='ul'){cur={k:'ul',items:[]};parts.push(cur);}cur.items.push(m[1]);continue;}
@@ -726,25 +744,26 @@ function renderSteps(){
   stepsEl.classList.toggle('jump',isTrainer());navState();
 }
 /* trainer navigation: remember each screen so Back can return to it, and let a step jump straight to its first screen */
-function remember2(){if(S.here)S.hist.push({id:S.here,log:S.hereLog||0,chips:S.hereChips||{}});}
+function remember2(){if(S.here)S.hist.push({id:S.here,log:S.hereLog||0,chips:S.hereChips||{},oc:S.hereOc||null});}
 function navState(){var b=document.getElementById('navBack');if(!b)return;b.classList.toggle('hidden',!isTrainer());
   b.disabled=!(S.inCq||(S.hist&&S.hist.length));}
 function goBack(){if(!isTrainer())return;
   if(S.inCq){var c=S.inCq;S.log.length=c.log;S.chips=c.chips;S.inCq=null;S.here=null;S.navigating=1;goTo(c.node);S.navigating=0;return;}
-  var p=S.hist.pop();if(!p)return;S.log.length=p.log;S.chips=p.chips;if(S.tries)S.tries[p.id]=0;if(S.disabled)S.disabled[p.id]=[];
+  var p=S.hist.pop();if(!p)return;S.log.length=p.log;S.chips=p.chips;S.outcome=p.oc||null;if(S.tries)S.tries[p.id]=0;if(S.disabled)S.disabled[p.id]=[];
   S.here=null;S.navigating=1;goTo(p.id);S.navigating=0;}
 function firstOfStep(i){var s=byId(S.sc),nodes=s.nodes||{},ends=s.endings||{},seen={},q=[s.start],hit=null;
   while(q.length&&!hit){var id=q.shift();if(seen[id])continue;seen[id]=1;var n=nodes[id]||ends[id];if(!n)continue;
     if(n.step===i){hit=id;break;}
-    [n.to,n.toPass,n.toFail].concat((n.choices||[]).map(function(c){return c.to||n.to;})).forEach(function(x){if(x&&!seen[x])q.push(x);});}
+    [n.to,n.toPass,n.toFail,n.next].concat((n.choices||[]).map(function(c){return c.to||n.to;})).forEach(function(x){if(x&&!seen[x])q.push(x);});}
   if(!hit)Object.keys(nodes).concat(Object.keys(ends)).forEach(function(k){var n=nodes[k]||ends[k];if(!hit&&n.step===i)hit=k;});
   return hit;}
-function jumpStep(i){if(!isTrainer())return;var id=firstOfStep(i);if(!id)return;S.inCq=null;goTo(id);}
+function jumpStep(i){if(!isTrainer())return;var id=firstOfStep(i);if(!id)return;S.inCq=null;
+  var oe=S.outcome&&(byId(S.sc).endings||{})[S.outcome];if(oe&&typeof oe.step==='number'&&i<=oe.step&&id!==S.outcome)S.outcome=null;goTo(id);}
 function goTo(nodeId){
   var s=byId(S.sc),n=(s.nodes||{})[nodeId];
   if(!S.navigating&&S.here!==nodeId)remember2();
   S.seen=S.seen||{};S.seen[nodeId]=1;
-  if(S.here!==nodeId||S.navigating){S.hereLog=S.log.length;S.hereChips=JSON.parse(JSON.stringify(S.chips||{}));}S.here=nodeId;S.inCq=null;
+  if(S.here!==nodeId||S.navigating){S.hereLog=S.log.length;S.hereChips=JSON.parse(JSON.stringify(S.chips||{}));S.hereOc=S.outcome||null;}S.here=nodeId;S.inCq=null;
   if(!n){ var e=(s.endings||{})[nodeId]; if(e){return showEnding(nodeId,e);} 
     stageEl.innerHTML='<p class="stext">Missing node: '+esc(nodeId)+'</p>';return;}
   S.node=nodeId;S.ending=null;renderSteps();
@@ -1106,9 +1125,20 @@ function coachShort(n,met){
 }
 
 /* ending */
+/* v0.7.5: an ending with 'next' shows only its own consequences and a Next button. The ending reached first is the
+   outcome (S.outcome): the result code, path, report and send box all report it. The send box, card and path sit on
+   the last ending - the first one with no 'next'. */
+function showEndStep(key,e){if(!S.outcome)S.outcome=key;S.ending=e;S.node=null;renderSteps();
+  remember(e.title||'How it went',withBlocks(e,e.verdict));
+  stageOut(e,ctxHTML(e)+(e.moral?'<p class="moral">'+inl(e.moral)+'</p>':'')+
+    blocksHTML(e,'top')+'<div class="stext">'+fmt(e.verdict||'')+'</div>'+blocksHTML(e,'bottom')+revHTML(e.revealed)+mediaHTML(e.media)+
+    '<button class="cont" id="go">Next &rarr;</button>',null,affBar(e,0));
+  wireAff(e);document.getElementById('go').addEventListener('click',function(){goTo(e.next);});}
+function outcomeOf(key){var s=byId(S.sc)||{},k=S.outcome&&(s.endings||{})[S.outcome]?S.outcome:key;return {key:k,e:(s.endings||{})[k]};}
 function showEnding(key,e,back){
+  if(e.next&&!back)return showEndStep(key,e);
   S.ending=e;S.node=null;renderSteps();
-  S.kept=keepDone(key);
+  S.kept=keepDone(key);var oc=outcomeOf(key);
   var rev=(e.revealed||[]).map(function(p){
     return '<li><span>'+esc(p[0])+'</span><span>'+esc(p[1])+'</span></li>';}).join('');
   stageOut(e,
@@ -1118,10 +1148,10 @@ function showEnding(key,e,back){
     blocksHTML(e,'top')+'<div class="stext">'+fmt(e.verdict||'')+'</div>'+blocksHTML(e,'bottom')+
     (rev?'<ul class="revealed">'+rev+'</ul>':'')+
     mediaHTML(e.media)+
-    '<details class="pathbox"><summary>See your path - every decision and what it led to</summary>'+pathHTML(key,e)+'</details>'+
+    '<details class="pathbox"><summary>See your path - every decision and what it led to</summary>'+pathHTML(oc.key,oc.e)+'</details>'+
     cardHTML()+sendHTML()+
     '<button class="ghost" id="again" style="margin-left:0">Run it again</button>',null,affBar(e,0));
-  wireAff(e);wireSend(key,e);
+  wireAff(e);wireSend(oc.key,oc.e);
   document.getElementById('again').addEventListener('click',function(){start(S.sc,true);});
 }
 function list(a){
@@ -1322,7 +1352,7 @@ function reportHTML(endKey,e,name){var s=byId(S.sc),sec=[];
     'h1{font-size:26px;margin:0 0 4px}h2{font-size:19px;margin:30px 0 10px;border-bottom:1px solid #CFDDEC;padding-bottom:6px}h3{font-size:16px;margin:24px 0 6px}'+
     '.m{color:#5C7288;margin:0 0 6px}.sit{color:#22364F;background:#F4F8FC;border-radius:8px;padding:10px 12px;white-space:pre-line}'+
     '.cq{border-left:4px solid #6B6F8A;padding:6px 14px;margin:10px 0;background:#FAFBFD}.cq.good{border-left-color:#0E7C6B}.cq.trap{border-left-color:#E4613F}'+
-    '.cq p,.tx{margin:2px 0 8px;white-space:pre-line}.fl{white-space:normal;margin:6px 0 10px;padding-left:22px}u.ul{text-underline-offset:3px}.alt{color:#0E7C6B}blockquote{margin:6px 0;padding:8px 14px;border-left:3px solid #CFDDEC;white-space:pre-line;color:#22364F}'+
+    '.cq p,.tx{margin:2px 0 8px;white-space:pre-line}.fl{white-space:normal;margin:6px 0 10px;padding-left:22px}details.fold{margin:6px 0 10px;border:1px solid #CFDDEC;border-radius:8px;white-space:normal}details.fold>summary{padding:6px 10px}.foldb{padding:2px 10px 4px;white-space:pre-line}u.ul{text-underline-offset:3px}.alt{color:#0E7C6B}blockquote{margin:6px 0;padding:8px 14px;border-left:3px solid #CFDDEC;white-space:pre-line;color:#22364F}'+
     '.ms{padding-left:18px}.ms li{margin:6px 0}.mk{font-size:13px;color:#5C7288}details{margin:10px 0}summary{cursor:pointer;font-weight:600}'+
     '.e{border:2px solid #10233B;border-radius:10px;padding:10px 16px;margin:20px 0}.e p{white-space:pre-line}.ft{margin-top:28px;font-size:13px}'+
     '@media print{.pth .pa{height:12px}}'+PATHCSS;
@@ -1824,7 +1854,14 @@ renderHub();
  ]
 }
 </script>
-<script type="text/plain" id="docsrc"><h2>What changed in v0.7.4</h2>
+<script type="text/plain" id="docsrc"><h2>What changed in v0.7.5</h2>
+<ul>
+<li><b>Next on an ending.</b> An ending can carry <code>"next"</code>: the id of a screen, decision or another ending that comes after it. That ending shows only its own consequences - moral, verdict, visuals, debrief rows - and a Next button. The send box, persona card and path diagram wait for the last ending: the first one with no Next. The result still records the ending the learner reached first, so the dashboard, the report and the Revelation still say good or partial. See 'Endings' below.</li>
+<li><b>Collapsible sections.</b> In any text that takes formatting, a line <code>[+] Heading</code> starts a section that is folded until the learner taps its heading; <code>[-] Heading</code> starts one that is open. A line <code>[/]</code> ends it, or the end of the text does. Use it for detail some learners want and others can skip.</li>
+<li>The validator checks every Next, and that each one leads, sooner or later, to a last ending.</li>
+</ul>
+
+<h2>What changed in v0.7.4</h2>
 <ul>
 <li><b>The saved report carries the result.</b> 'Save my report' now puts the learner's result code and persona card code inside the page, hidden, and shows how many attempts the written answer took. Learners can send the file itself instead of copying their result.</li>
 <li><b>Open saved report.</b> On the Session dashboard tab. Pick one or more saved report pages and each learner joins the results box, ready for the dashboard and their Revelation (in the trainee edition, the Learner result tab reads it). Keep the scenario loaded on the left. A report from v0.7.4 on reads exactly, card included. An older report is read by matching its text - choices, picks, the written answer, criteria and the ending - against the loaded scenario. It has no card or attempt count on record, so the Revelation assigns the card and says so, and attempts show as 'not recorded'. If the scenario has changed since the learner played it, the report is not read, and the note says which step did not match.</li>
@@ -2040,6 +2077,7 @@ renderHub();
 <p>Learner-facing text - narrative, consequence, lesson, decision and notice prompts, the speaker's question, the ending verdict, post text, the Briefing panel and <code>modelExplain</code> - takes four marks. Older <code>modelExplain</code> text written with <code>&lt;b&gt;</code> tags still shows in bold. The ending's one-line moral takes bold and underline only. Everything else stays plain.</p>
 <ul>
 <li><code>**words**</code> - <b>bold</b>. Use it for one phrase a screen, not a sentence.</li>
+<li>A line <code>[+] Heading</code> - a collapsible section, folded until tapped; <code>[-] Heading</code> starts open. A line <code>[/]</code> ends it. Formatting inside works as usual (v0.7.5).</li>
 <li><code>__words__</code> - underline. Drawn in text colour so it is not mistaken for a link. Underscores inside a word (<code>file_name</code>) are left alone.</li>
 <li>A line starting <code>- </code> - a bullet. Consecutive bullet lines, even with a blank line between them, make one list.</li>
 <li>A line starting <code>1. </code> - a numbered list. Numbering starts from the first number you write.</li>
@@ -2051,6 +2089,10 @@ renderHub();
  "verdict":"what actually happened",
  "revealed":[["The probe","what the learner did and why it mattered"]],
  "media":[]}</pre>
+<p><b>Next on an ending (v0.7.5).</b> Add <code>"next":"&lt;id&gt;"</code> when an ending screen is getting busy and you want something after it - a debrief screen, a reflection question, a final 'patterns to remember' ending. The ending with Next shows its consequences and a Next button; whatever comes after plays as normal; the first ending with no Next is the last screen, and it carries the send box, persona card and path. The outcome in the result is the first ending reached, so a <code>good</code> or <code>partial</code> ending that leads on to a shared <code>debrief</code> ending still reports good or partial.</p>
+<pre>"good":{"step":5,"title":"She forwards it","verdict":"...","next":"debrief"},
+"partial":{"step":5,"title":"The rollback ran","verdict":"...","next":"debrief"},
+"debrief":{"step":6,"title":"Patterns to remember","verdict":"...","revealed":[["Pattern 1","..."]]}</pre>
 
 <h2>Debrief rows on any page<span class="new">v0.3</span></h2>
 <p>Endings were the only place for <code>revealed</code> rows. Now any screen, consequence, notice or written card takes them too - the same <code>[label, text]</code> pairs, drawn the same way. Learners see them once they have acted: on a screen and a consequence, below the text; on a notice card, after 'Lock in my picks'; on a written card, once the answer is final (it passed, or no attempts are left).</p>
@@ -2071,6 +2113,7 @@ renderHub();
 <li>Every rubric criterion has keywords - one without them can never be met</li>
 <li>Every gated wrong answer carries a coaching note</li>
 <li>Every ending has a verdict</li>
+<li>Every ending <code>next</code> (v0.7.5) points at a real screen or ending, and leads in the end to a last ending - one with no Next</li>
 <li><code>sendTo</code> is an object (v0.3)</li>
 <li>Every <code>rearview</code> item (v0.7) points at a real, earlier screen on the path - never a later one, never the same screen (a consequence may point at its own decision) - with a known <code>show</code>, and the screen has that part: a <code>choice</code> comes from a decision, <code>picks</code> from a notice, <code>image</code>/<code>post</code>/<code>people</code>/<code>block:n</code> from a block that exists, <code>text</code> from a screen that has some</li>
 </ul>
@@ -2102,7 +2145,7 @@ var srcEl=document.getElementById('src'),errEl=document.getElementById('err'),ti
 var VIEWMODE='trainee';
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function short(t,n){t=String(t||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t;}
+function short(t,n){t=(function(x){return String(x==null?'':x).split('\n').filter(function(l){return !/^\s*\[\/\]\s*$/.test(l);}).map(function(l){var m=l.match(/^\s*\[[+-]\]\s*(.*)$/);return m?(m[1]||'More'):l;}).join('\n');})(t||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t;}
 function pct(a,b){return b?Math.round(a/b*100):0;}
 
 function engineSrc(){
@@ -2126,8 +2169,8 @@ function build(json,view){
 
 /* v0.7: Rearview must point at real things the learner can already have seen */
 var RV_SHOW=/^(text|image|post|people|choice|picks|block:.+)$/;
-function rvEdges(n){if(!n)return [];var t=[n.to,n.toPass,n.toFail];(n.choices||[]).forEach(function(c){t.push(c.to||n.to);});return t.filter(Boolean);}
-function rvReach(s,a,b){var nodes=s.nodes||{},seen={},q=rvEdges(nodes[a]);while(q.length){var x=q.shift();if(x===b)return true;if(seen[x])continue;seen[x]=1;q=q.concat(rvEdges(nodes[x]));}return false;}
+function rvEdges(n){if(!n)return [];var t=[n.to,n.toPass,n.toFail,n.next];(n.choices||[]).forEach(function(c){t.push(c.to||n.to);});return t.filter(Boolean);}
+function rvReach(s,a,b){var nodes=s.nodes||{},ends=s.endings||{},seen={},q=rvEdges(nodes[a]);while(q.length){var x=q.shift();if(x===b)return true;if(seen[x])continue;seen[x]=1;q=q.concat(rvEdges(nodes[x]||ends[x]));}return false;}
 function chkRearview(s,e,p){var nodes=s.nodes||{},ends=s.endings||{};
   var items=[];[[nodes,'node'],[ends,'ending']].forEach(function(pair){Object.keys(pair[0]).forEach(function(k){var n=pair[0][k];
     items.push({k:k,rv:n.rearview,q:p+pair[1]+' "'+k+'" Rearview ',self:false});
@@ -2239,7 +2282,7 @@ function validate(json){
     });
     var reach={},walk=function(id){
       if(!id||reach[id])return;reach[id]=1;
-      var n=nodes[id];if(!n)return;
+      var n=nodes[id];if(!n){if(ends[id]&&ends[id].next)walk(ends[id].next);return;}
       if(n.to)walk(n.to);if(n.toPass)walk(n.toPass);if(n.toFail)walk(n.toFail);
       (n.choices||[]).forEach(function(c){walk(c.to||n.to);});
     };
@@ -2247,7 +2290,14 @@ function validate(json){
     Object.keys(nodes).concat(Object.keys(ends)).forEach(function(k){
       if(!reach[k])e.push(p+'"'+k+'" is unreachable from start');});
     Object.keys(ends).forEach(function(k){
-      if(!ends[k].verdict)e.push(p+'ending "'+k+'" has no verdict');chkBlocks(ends[k].blocks,p+'ending "'+k+'"');});
+      if(!ends[k].verdict)e.push(p+'ending "'+k+'" has no verdict');chkBlocks(ends[k].blocks,p+'ending "'+k+'"');
+      /* v0.7.5: an ending's Next leads on to more screens, and must end at a last ending (one with no Next) */
+      var nx=ends[k].next;if(nx==null||nx==='')return;
+      if(typeof nx!=='string'||!targets(nx)){e.push(p+'ending "'+k+'" Next points at "'+nx+'" which does not exist');return;}
+      if(nx===k){e.push(p+'ending "'+k+'" Next points at itself');return;}
+      var seen2={},q2=[nx],fin=false;while(q2.length&&!fin){var y=q2.shift();if(!y||seen2[y])continue;seen2[y]=1;
+        if(ends[y]&&!ends[y].next){fin=true;break;}q2=q2.concat(rvEdges(nodes[y]||ends[y]));}
+      if(!fin)e.push(p+'ending "'+k+'" Next never reaches a last ending - one with no Next, where the learner sends their result');});
   });
   return e;
 }
@@ -2406,7 +2456,7 @@ function curDeck(){try{return JSON.parse(srcEl.value);}catch(x){return null;}}
 function choiceGood(n,c){var any=(n.choices||[]).some(function(x){return x.consequence&&x.consequence.good;});
   if(c.consequence&&c.consequence.good)return true;if(any)return false;if(n.gate)return c.correct!==false;return null;}
 function triesTxt(l){return l.tr?l.tr+' attempt'+(l.tr>1?'s':''):'attempts not recorded';}
-function cutP(x,n){x=String(x||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();if(x.length<=n)return x;var c=x.slice(0,n),i=c.lastIndexOf('. ');
+function cutP(x,n){x=(function(x){return String(x==null?'':x).split('\n').filter(function(l){return !/^\s*\[\/\]\s*$/.test(l);}).map(function(l){var m=l.match(/^\s*\[[+-]\]\s*(.*)$/);return m?(m[1]||'More'):l;}).join('\n');})(x||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();if(x.length<=n)return x;var c=x.slice(0,n),i=c.lastIndexOf('. ');
   return i>50?c.slice(0,i+1):c.replace(/\s\S*$/,'')+' ...';}
 function pathOf(s,r){var nodes=s.nodes||{},seen={},grp=[],out=[];
   (r.log||[]).forEach(function(l){var k=l.n+'|'+l.k;if(!(k in seen)){seen[k]=grp.length;grp.push({l:null,tried:[]});}

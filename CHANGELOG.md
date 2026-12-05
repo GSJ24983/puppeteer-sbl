@@ -2,6 +2,12 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.7.5 - 5 Dec 2026
+
+- **Next on an ending.** An ending can carry `next`. It then shows only its own consequences and a Next button; the send box, persona card and path diagram move to the last ending (the first with no Next). The result and the path keep the ending reached first.
+- **Collapsible sections.** A line `[+] Heading` in any formatted text starts a folded section, `[-] Heading` an open one, and `[/]` ends it.
+- The validator checks every ending Next leads to a last ending.
+
 ## v0.7.4 - 5 Dec 2026
 
 So a learner's saved report is enough to read their result.

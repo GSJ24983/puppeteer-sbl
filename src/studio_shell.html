@@ -189,7 +189,7 @@ var srcEl=document.getElementById('src'),errEl=document.getElementById('err'),ti
 var VIEWMODE='trainee';
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function short(t,n){t=String(t||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t;}
+function short(t,n){t=(function(x){return String(x==null?'':x).split('\n').filter(function(l){return !/^\s*\[\/\]\s*$/.test(l);}).map(function(l){var m=l.match(/^\s*\[[+-]\]\s*(.*)$/);return m?(m[1]||'More'):l;}).join('\n');})(t||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();return t.length>n?t.slice(0,n-1)+'…':t;}
 function pct(a,b){return b?Math.round(a/b*100):0;}
 
 function engineSrc(){
@@ -213,8 +213,8 @@ function build(json,view){
 
 /* v0.7: Rearview must point at real things the learner can already have seen */
 var RV_SHOW=/^(text|image|post|people|choice|picks|block:.+)$/;
-function rvEdges(n){if(!n)return [];var t=[n.to,n.toPass,n.toFail];(n.choices||[]).forEach(function(c){t.push(c.to||n.to);});return t.filter(Boolean);}
-function rvReach(s,a,b){var nodes=s.nodes||{},seen={},q=rvEdges(nodes[a]);while(q.length){var x=q.shift();if(x===b)return true;if(seen[x])continue;seen[x]=1;q=q.concat(rvEdges(nodes[x]));}return false;}
+function rvEdges(n){if(!n)return [];var t=[n.to,n.toPass,n.toFail,n.next];(n.choices||[]).forEach(function(c){t.push(c.to||n.to);});return t.filter(Boolean);}
+function rvReach(s,a,b){var nodes=s.nodes||{},ends=s.endings||{},seen={},q=rvEdges(nodes[a]);while(q.length){var x=q.shift();if(x===b)return true;if(seen[x])continue;seen[x]=1;q=q.concat(rvEdges(nodes[x]||ends[x]));}return false;}
 function chkRearview(s,e,p){var nodes=s.nodes||{},ends=s.endings||{};
   var items=[];[[nodes,'node'],[ends,'ending']].forEach(function(pair){Object.keys(pair[0]).forEach(function(k){var n=pair[0][k];
     items.push({k:k,rv:n.rearview,q:p+pair[1]+' "'+k+'" Rearview ',self:false});
@@ -326,7 +326,7 @@ function validate(json){
     });
     var reach={},walk=function(id){
       if(!id||reach[id])return;reach[id]=1;
-      var n=nodes[id];if(!n)return;
+      var n=nodes[id];if(!n){if(ends[id]&&ends[id].next)walk(ends[id].next);return;}
       if(n.to)walk(n.to);if(n.toPass)walk(n.toPass);if(n.toFail)walk(n.toFail);
       (n.choices||[]).forEach(function(c){walk(c.to||n.to);});
     };
@@ -334,7 +334,14 @@ function validate(json){
     Object.keys(nodes).concat(Object.keys(ends)).forEach(function(k){
       if(!reach[k])e.push(p+'"'+k+'" is unreachable from start');});
     Object.keys(ends).forEach(function(k){
-      if(!ends[k].verdict)e.push(p+'ending "'+k+'" has no verdict');chkBlocks(ends[k].blocks,p+'ending "'+k+'"');});
+      if(!ends[k].verdict)e.push(p+'ending "'+k+'" has no verdict');chkBlocks(ends[k].blocks,p+'ending "'+k+'"');
+      /* v0.7.5: an ending's Next leads on to more screens, and must end at a last ending (one with no Next) */
+      var nx=ends[k].next;if(nx==null||nx==='')return;
+      if(typeof nx!=='string'||!targets(nx)){e.push(p+'ending "'+k+'" Next points at "'+nx+'" which does not exist');return;}
+      if(nx===k){e.push(p+'ending "'+k+'" Next points at itself');return;}
+      var seen2={},q2=[nx],fin=false;while(q2.length&&!fin){var y=q2.shift();if(!y||seen2[y])continue;seen2[y]=1;
+        if(ends[y]&&!ends[y].next){fin=true;break;}q2=q2.concat(rvEdges(nodes[y]||ends[y]));}
+      if(!fin)e.push(p+'ending "'+k+'" Next never reaches a last ending - one with no Next, where the learner sends their result');});
   });
   return e;
 }
@@ -493,7 +500,7 @@ function curDeck(){try{return JSON.parse(srcEl.value);}catch(x){return null;}}
 function choiceGood(n,c){var any=(n.choices||[]).some(function(x){return x.consequence&&x.consequence.good;});
   if(c.consequence&&c.consequence.good)return true;if(any)return false;if(n.gate)return c.correct!==false;return null;}
 function triesTxt(l){return l.tr?l.tr+' attempt'+(l.tr>1?'s':''):'attempts not recorded';}
-function cutP(x,n){x=String(x||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();if(x.length<=n)return x;var c=x.slice(0,n),i=c.lastIndexOf('. ');
+function cutP(x,n){x=(function(x){return String(x==null?'':x).split('\n').filter(function(l){return !/^\s*\[\/\]\s*$/.test(l);}).map(function(l){var m=l.match(/^\s*\[[+-]\]\s*(.*)$/);return m?(m[1]||'More'):l;}).join('\n');})(x||'').replace(/\*\*(\S(?:[^\n]*?\S)?)\*\*/g,'$1').replace(/(^|[^A-Za-z0-9_])__(\S(?:[^\n]*?\S)?)__(?![A-Za-z0-9_])/g,'$1$2').replace(/\s+/g,' ').trim();if(x.length<=n)return x;var c=x.slice(0,n),i=c.lastIndexOf('. ');
   return i>50?c.slice(0,i+1):c.replace(/\s\S*$/,'')+' ...';}
 function pathOf(s,r){var nodes=s.nodes||{},seen={},grp=[],out=[];
   (r.log||[]).forEach(function(l){var k=l.n+'|'+l.k;if(!(k in seen)){seen[k]=grp.length;grp.push({l:null,tried:[]});}

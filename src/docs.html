@@ -1,3 +1,10 @@
+<h2>What changed in v0.7.5</h2>
+<ul>
+<li><b>Next on an ending.</b> An ending can carry <code>"next"</code>: the id of a screen, decision or another ending that comes after it. That ending shows only its own consequences - moral, verdict, visuals, debrief rows - and a Next button. The send box, persona card and path diagram wait for the last ending: the first one with no Next. The result still records the ending the learner reached first, so the dashboard, the report and the Revelation still say good or partial. See 'Endings' below.</li>
+<li><b>Collapsible sections.</b> In any text that takes formatting, a line <code>[+] Heading</code> starts a section that is folded until the learner taps its heading; <code>[-] Heading</code> starts one that is open. A line <code>[/]</code> ends it, or the end of the text does. Use it for detail some learners want and others can skip.</li>
+<li>The validator checks every Next, and that each one leads, sooner or later, to a last ending.</li>
+</ul>
+
 <h2>What changed in v0.7.4</h2>
 <ul>
 <li><b>The saved report carries the result.</b> 'Save my report' now puts the learner's result code and persona card code inside the page, hidden, and shows how many attempts the written answer took. Learners can send the file itself instead of copying their result.</li>
@@ -214,6 +221,7 @@
 <p>Learner-facing text - narrative, consequence, lesson, decision and notice prompts, the speaker's question, the ending verdict, post text, the Briefing panel and <code>modelExplain</code> - takes four marks. Older <code>modelExplain</code> text written with <code>&lt;b&gt;</code> tags still shows in bold. The ending's one-line moral takes bold and underline only. Everything else stays plain.</p>
 <ul>
 <li><code>**words**</code> - <b>bold</b>. Use it for one phrase a screen, not a sentence.</li>
+<li>A line <code>[+] Heading</code> - a collapsible section, folded until tapped; <code>[-] Heading</code> starts open. A line <code>[/]</code> ends it. Formatting inside works as usual (v0.7.5).</li>
 <li><code>__words__</code> - underline. Drawn in text colour so it is not mistaken for a link. Underscores inside a word (<code>file_name</code>) are left alone.</li>
 <li>A line starting <code>- </code> - a bullet. Consecutive bullet lines, even with a blank line between them, make one list.</li>
 <li>A line starting <code>1. </code> - a numbered list. Numbering starts from the first number you write.</li>
@@ -225,6 +233,10 @@
  "verdict":"what actually happened",
  "revealed":[["The probe","what the learner did and why it mattered"]],
  "media":[]}</pre>
+<p><b>Next on an ending (v0.7.5).</b> Add <code>"next":"&lt;id&gt;"</code> when an ending screen is getting busy and you want something after it - a debrief screen, a reflection question, a final 'patterns to remember' ending. The ending with Next shows its consequences and a Next button; whatever comes after plays as normal; the first ending with no Next is the last screen, and it carries the send box, persona card and path. The outcome in the result is the first ending reached, so a <code>good</code> or <code>partial</code> ending that leads on to a shared <code>debrief</code> ending still reports good or partial.</p>
+<pre>"good":{"step":5,"title":"She forwards it","verdict":"...","next":"debrief"},
+"partial":{"step":5,"title":"The rollback ran","verdict":"...","next":"debrief"},
+"debrief":{"step":6,"title":"Patterns to remember","verdict":"...","revealed":[["Pattern 1","..."]]}</pre>
 
 <h2>Debrief rows on any page<span class="new">v0.3</span></h2>
 <p>Endings were the only place for <code>revealed</code> rows. Now any screen, consequence, notice or written card takes them too - the same <code>[label, text]</code> pairs, drawn the same way. Learners see them once they have acted: on a screen and a consequence, below the text; on a notice card, after 'Lock in my picks'; on a written card, once the answer is final (it passed, or no attempts are left).</p>
@@ -245,6 +257,7 @@
 <li>Every rubric criterion has keywords - one without them can never be met</li>
 <li>Every gated wrong answer carries a coaching note</li>
 <li>Every ending has a verdict</li>
+<li>Every ending <code>next</code> (v0.7.5) points at a real screen or ending, and leads in the end to a last ending - one with no Next</li>
 <li><code>sendTo</code> is an object (v0.3)</li>
 <li>Every <code>rearview</code> item (v0.7) points at a real, earlier screen on the path - never a later one, never the same screen (a consequence may point at its own decision) - with a known <code>show</code>, and the screen has that part: a <code>choice</code> comes from a decision, <code>picks</code> from a notice, <code>image</code>/<code>post</code>/<code>people</code>/<code>block:n</code> from a block that exists, <code>text</code> from a screen that has some</li>
 </ul>
