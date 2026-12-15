@@ -271,7 +271,7 @@ function validate(json){
       if(!VALID_NODE[n.type]){e.push(q+'has unknown type "'+n.type+'"');return;}
       function chk(t,where){if(t&&!targets(t))e.push(q+where+' points at "'+t+'" which does not exist');}
       if(n.type==='narrative'){if(!n.to)e.push(q+'has no "to"');chk(n.to,'to');chkBlocks(n.blocks,q);}
-      if(n.type==='choice'){
+      if(n.type==='choice'){chkBlocks(n.blocks,q);
         if(!n.choices||!n.choices.length)e.push(q+'has no choices');
         (n.choices||[]).forEach(function(c,ci){
           var t=c.to||n.to;
@@ -282,7 +282,7 @@ function validate(json){
           if(c.consequence)chkBlocks(c.consequence.blocks,q+'choice '+ci+' consequence');
         });
       }
-      if(n.type==='multi'){
+      if(n.type==='multi'){chkBlocks(n.blocks,q);
         if(!n.options||!n.options.length)e.push(q+'has no options');
         if(!n.correct||!n.correct.length)e.push(q+'has no correct[] indexes');
         (n.correct||[]).forEach(function(i){if(!(n.options||[])[i])e.push(q+'correct index '+i+' out of range');});

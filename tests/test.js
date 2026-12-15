@@ -367,5 +367,28 @@ ok(!JSON.stringify(JSON.parse(fs.readFileSync(SAMPLE,'utf8'))).match(/"(trainerN
  ok(!!out.querySelector('.dpath .pend'),'learner path diagram renders');
  ok(!out.textContent.includes('What it suggests')&&!out.querySelector('.tg'),'no reveals lines or expert/trap tags in the result tab');}
 
+// v0.7.6: visuals on a decision and a notice - drawn around the prompt, above the options; validated; briefing keeps post text
+{const s0=JSON.parse(fs.readFileSync(SAMPLE,'utf8'));
+ const sc=s0.scenarios[0],ids=Object.keys(sc.nodes),cid=ids.find(k=>sc.nodes[k].type==='choice'),mid=ids.find(k=>sc.nodes[k].type==='multi');
+ sc.nodes[cid].blocks=[{type:'image',alt:'The assistant log',src:'https://example.com/log.png',at:'bottom'},{type:'post',author:'Farah',text:'Offer her a voucher.'}];
+ sc.nodes[mid].blocks=[{type:'image',alt:'A dashboard'}];
+ ok(sv.validate(s0).length===0,'blocks on a decision and a notice pass the validator');
+ const bad=JSON.parse(JSON.stringify(s0));bad.scenarios[0].nodes[cid].blocks=[{type:'image'}];bad.scenarios[0].nodes[mid].blocks=[{type:'gif'}];
+ const be6=sv.validate(bad);
+ ok(be6.some(x=>x.includes('node "'+cid+'"')&&x.includes('has no alt')),'validator checks an image on a decision');
+ ok(be6.some(x=>x.includes('node "'+mid+'"')&&x.includes('unknown type')),'validator checks blocks on a notice');
+ const f6=path.join(os.tmpdir(),'v076.html');
+ // build a standalone the way the Studio does, from the engine template
+ let t=fs.readFileSync(R('src/player_template.html'),'utf8');const i=t.indexOf('/*__SCENARIO_JSON__*/'),j=t.indexOf('/*__END__*/');
+ fs.writeFileSync(f6,t.slice(0,i)+JSON.stringify(s0)+t.slice(j+'/*__END__*/'.length));
+ const w6=load(f6).window,d6=w6.document;w6.start(sc.id);
+ for(let k=0;k<6&&!d6.querySelector('.choice');k++)d6.getElementById('go').click();
+ const st6=d6.getElementById('stage')||d6.body,html=st6.innerHTML;
+ ok(!!d6.querySelector('figure.blk.img img[src="https://example.com/log.png"]'),'decision shows its image');
+ ok(!!d6.querySelector('figure.blk.post'),'decision shows its post');
+ const pos=x=>html.indexOf(x);
+ ok(pos('blk post')<pos('class="prompt"')&&pos('class="prompt"')<pos('blk img')&&pos('blk img')<pos('class="choices"'),'top block above the prompt, bottom block below it, both above the options');
+ ok(w6.S.story.some(x=>x.text.includes('Offer her a voucher')),'briefing keeps what the post on a decision said');}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

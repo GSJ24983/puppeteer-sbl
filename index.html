@@ -135,7 +135,7 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
     <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
   </svg>
   <h1>Puppeteer Studio</h1>
-  <span class="st" title="Studio and engine version">v0.7.5</span>
+  <span class="st" title="Studio and engine version">v0.7.6</span>
   <span class="st" title="Builds scenarios and trainee files, and reads one learner's result. The trainer edition is separate.">trainee edition</span>
   <span class="st" id="status">ready</span>
   <span class="sp"></span>
@@ -184,7 +184,7 @@ table.lt{width:100%;border-collapse:collapse;font-size:13px}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Puppeteer engine v0.7.5">
+<meta name="generator" content="Puppeteer engine v0.7.6">
 <meta name="robots" content="noindex, nofollow">
 <title>__DECK_TITLE__</title>
 <style>
@@ -536,7 +536,7 @@ html:has(.tview) .rubric .crit.met .mk{border-color:var(--teal)}
       <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
     </svg>
     <h1 id="deckTitle">The Puppeteer</h1>
-    <span class="sub" title="Puppeteer engine v0.7.5">Learn by deciding</span>
+    <span class="sub" title="Puppeteer engine v0.7.6">Learn by deciding</span>
     <button class="themeBtn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
         <circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
@@ -873,6 +873,9 @@ function withBlocks(n,text){
   return blocksOf(n,'top').map(blockText).concat([text||''],blocksOf(n,'bottom').map(blockText)).filter(Boolean).join('\n\n');
 }
 
+/* v0.7.6: a decision or notice with visuals - the Briefing panel keeps what its post or people card said */
+function rememberBlocks(n){var t=((n&&n.blocks)||[]).map(blockText).filter(Boolean).join('\n\n');
+  if(t)remember(n.title||n.eyebrow||(typeof n.step==='number'&&(byId(S.sc)||{}).steps?(byId(S.sc).steps[n.step]||''):'')||'Earlier',t);}
 /* narrative */
 function remember(label,text){
   if(!text)return;
@@ -890,8 +893,9 @@ function renderNarrative(n){
 /* choice */
 function renderChoice(n,nodeId){
   var dis=S.disabled[nodeId]||[];
-  var body='<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
-    ctxHTML(n)+mediaHTML(n.media)+'<div class="choices">'+
+  rememberBlocks(n);
+  var body=blocksHTML(n,'top')+'<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
+    blocksHTML(n,'bottom')+ctxHTML(n)+mediaHTML(n.media)+'<div class="choices">'+
     n.choices.map(function(c,i){
       return '<button class="choice" data-i="'+i+'"'+(dis.indexOf(i)>-1?' disabled':'')+'>'+
         '<span class="k">'+esc(c.k||String.fromCharCode(65+i))+'</span><span><span class="lb">'+
@@ -929,8 +933,9 @@ function choose(n,nodeId,i){
 
 /* multi-select, rules-based */
 function renderMulti(n,nodeId){
-  var body='<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
-    ctxHTML(n)+mediaHTML(n.media)+
+  rememberBlocks(n);
+  var body=blocksHTML(n,'top')+'<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
+    blocksHTML(n,'bottom')+ctxHTML(n)+mediaHTML(n.media)+
     '<div id="opts">'+n.options.map(function(o,i){
       return '<label class="opt"><input type="checkbox" value="'+i+'"><span>'+esc(o.label)+
         (o.sub?'<span class="sb">'+esc(o.sub)+'</span>':'')+tsubOpt(n,o,i)+'</span></label>';}).join('')+'</div>'+
@@ -1854,7 +1859,14 @@ renderHub();
  ]
 }
 </script>
-<script type="text/plain" id="docsrc"><h2>What changed in v0.7.5</h2>
+<script type="text/plain" id="docsrc"><h2>What changed in v0.7.6</h2>
+<ul>
+<li><b>Visuals on decisions and notices.</b> A decision or notice card now takes the same <code>blocks</code> as a screen - a post, a people card or an image. Use it when the learner should decide with the evidence in front of them - a log, a dashboard, a message - and a separate screen would only add play time. 'Where' puts it above the prompt or below it; it always sits above the options. In the builder, the card has a <b>Visuals on this card</b> panel.</li>
+<li>What a post or people card on a decision says goes into the Briefing panel, as it does from a screen. Rearview can show these visuals again from a later card.</li>
+<li>The validator checks blocks on decisions and notices the same way as on screens.</li>
+</ul>
+
+<h2>What changed in v0.7.5</h2>
 <ul>
 <li><b>Next on an ending.</b> An ending can carry <code>"next"</code>: the id of a screen, decision or another ending that comes after it. That ending shows only its own consequences - moral, verdict, visuals, debrief rows - and a Next button. The send box, persona card and path diagram wait for the last ending: the first one with no Next. The result still records the ending the learner reached first, so the dashboard, the report and the Revelation still say good or partial. See 'Endings' below.</li>
 <li><b>Collapsible sections.</b> In any text that takes formatting, a line <code>[+] Heading</code> starts a section that is folded until the learner taps its heading; <code>[-] Heading</code> starts one that is open. A line <code>[/]</code> ends it, or the end of the text does. Use it for detail some learners want and others can skip.</li>
@@ -2058,7 +2070,7 @@ renderHub();
 <p>The tag shows on the hub card and the rail, and travels in every session summary and compact code, so a term of sessions pivots by anchor (and pillar) in a spreadsheet: which anchors a cohort is weak on, not just which scenarios they found hard.</p>
 
 <h2>Visual blocks</h2>
-<p>Narrative screens, consequences and endings take an optional <code>blocks</code> list. Each block sits above the text (<code>"at":"top"</code>, the default) or below it (<code>"at":"bottom"</code>). They are drawn from the theme, so they need no files and work in both themes and offline.</p>
+<p>Narrative screens, consequences, endings, decisions and notices take an optional <code>blocks</code> list. Each block sits above the text (<code>"at":"top"</code>, the default) or below it (<code>"at":"bottom"</code>). On a decision or notice the prompt is the text, so a block sits above the prompt or below it, and always above the options (v0.7.6). They are drawn from the theme, so they need no files and work in both themes and offline.</p>
 <pre>"blocks":[
  {"type":"post","author":"Meera","handle":"@meera","meta":"Monday, 8:52 am",
   "text":"My father died twelve days ago...",
@@ -2227,7 +2239,7 @@ function validate(json){
       if(!VALID_NODE[n.type]){e.push(q+'has unknown type "'+n.type+'"');return;}
       function chk(t,where){if(t&&!targets(t))e.push(q+where+' points at "'+t+'" which does not exist');}
       if(n.type==='narrative'){if(!n.to)e.push(q+'has no "to"');chk(n.to,'to');chkBlocks(n.blocks,q);}
-      if(n.type==='choice'){
+      if(n.type==='choice'){chkBlocks(n.blocks,q);
         if(!n.choices||!n.choices.length)e.push(q+'has no choices');
         (n.choices||[]).forEach(function(c,ci){
           var t=c.to||n.to;
@@ -2238,7 +2250,7 @@ function validate(json){
           if(c.consequence)chkBlocks(c.consequence.blocks,q+'choice '+ci+' consequence');
         });
       }
-      if(n.type==='multi'){
+      if(n.type==='multi'){chkBlocks(n.blocks,q);
         if(!n.options||!n.options.length)e.push(q+'has no options');
         if(!n.correct||!n.correct.length)e.push(q+'has no correct[] indexes');
         (n.correct||[]).forEach(function(i){if(!(n.options||[])[i])e.push(q+'correct index '+i+' out of range');});

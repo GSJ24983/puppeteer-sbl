@@ -2,6 +2,12 @@
 
 The Studio's version shows in its header, beside the title. Every exported scenario carries it too: hover 'Learn by deciding' in the top bar, or look for `<meta name="generator">` in the file. `index.html` is always the latest; `releases/` keeps a named copy of each version.
 
+## v0.7.6 - 15 Dec 2026
+
+- **Visuals on decisions and notices.** A choice or multi node takes `blocks` (post, people, image), drawn above or below the prompt and always above the options. For a decision the learner should make with the evidence in front of them, without an extra screen.
+- What a post or people card on a decision says goes into the Briefing panel. Rearview can show these blocks from a later card.
+- The validator checks blocks on choice and multi nodes.
+
 ## v0.7.5 - 5 Dec 2026
 
 - **Next on an ending.** An ending can carry `next`. It then shows only its own consequences and a Next button; the send box, persona card and path diagram move to the last ending (the first with no Next). The result and the path keep the ending reached first.

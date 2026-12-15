@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Puppeteer engine v0.7.5">
+<meta name="generator" content="Puppeteer engine v0.7.6">
 <meta name="robots" content="noindex, nofollow">
 <title>The Puppeteer - The Requirement That Wasn't</title>
 <style>
@@ -355,7 +355,7 @@ html:has(.tview) .rubric .crit.met .mk{border-color:var(--teal)}
       <rect x="24.5" y="21" width="7" height="7" rx="1.4" transform="rotate(45 28 24.5)" fill="#F2C14E"/>
     </svg>
     <h1 id="deckTitle">The Puppeteer</h1>
-    <span class="sub" title="Puppeteer engine v0.7.5">Learn by deciding</span>
+    <span class="sub" title="Puppeteer engine v0.7.6">Learn by deciding</span>
     <button class="themeBtn" id="themeBtn" title="Switch theme" aria-label="Switch theme">
       <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9">
         <circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/>
@@ -1062,6 +1062,9 @@ function withBlocks(n,text){
   return blocksOf(n,'top').map(blockText).concat([text||''],blocksOf(n,'bottom').map(blockText)).filter(Boolean).join('\n\n');
 }
 
+/* v0.7.6: a decision or notice with visuals - the Briefing panel keeps what its post or people card said */
+function rememberBlocks(n){var t=((n&&n.blocks)||[]).map(blockText).filter(Boolean).join('\n\n');
+  if(t)remember(n.title||n.eyebrow||(typeof n.step==='number'&&(byId(S.sc)||{}).steps?(byId(S.sc).steps[n.step]||''):'')||'Earlier',t);}
 /* narrative */
 function remember(label,text){
   if(!text)return;
@@ -1079,8 +1082,9 @@ function renderNarrative(n){
 /* choice */
 function renderChoice(n,nodeId){
   var dis=S.disabled[nodeId]||[];
-  var body='<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
-    ctxHTML(n)+mediaHTML(n.media)+'<div class="choices">'+
+  rememberBlocks(n);
+  var body=blocksHTML(n,'top')+'<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
+    blocksHTML(n,'bottom')+ctxHTML(n)+mediaHTML(n.media)+'<div class="choices">'+
     n.choices.map(function(c,i){
       return '<button class="choice" data-i="'+i+'"'+(dis.indexOf(i)>-1?' disabled':'')+'>'+
         '<span class="k">'+esc(c.k||String.fromCharCode(65+i))+'</span><span><span class="lb">'+
@@ -1118,8 +1122,9 @@ function choose(n,nodeId,i){
 
 /* multi-select, rules-based */
 function renderMulti(n,nodeId){
-  var body='<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
-    ctxHTML(n)+mediaHTML(n.media)+
+  rememberBlocks(n);
+  var body=blocksHTML(n,'top')+'<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
+    blocksHTML(n,'bottom')+ctxHTML(n)+mediaHTML(n.media)+
     '<div id="opts">'+n.options.map(function(o,i){
       return '<label class="opt"><input type="checkbox" value="'+i+'"><span>'+esc(o.label)+
         (o.sub?'<span class="sb">'+esc(o.sub)+'</span>':'')+tsubOpt(n,o,i)+'</span></label>';}).join('')+'</div>'+

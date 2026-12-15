@@ -1,3 +1,10 @@
+<h2>What changed in v0.7.6</h2>
+<ul>
+<li><b>Visuals on decisions and notices.</b> A decision or notice card now takes the same <code>blocks</code> as a screen - a post, a people card or an image. Use it when the learner should decide with the evidence in front of them - a log, a dashboard, a message - and a separate screen would only add play time. 'Where' puts it above the prompt or below it; it always sits above the options. In the builder, the card has a <b>Visuals on this card</b> panel.</li>
+<li>What a post or people card on a decision says goes into the Briefing panel, as it does from a screen. Rearview can show these visuals again from a later card.</li>
+<li>The validator checks blocks on decisions and notices the same way as on screens.</li>
+</ul>
+
 <h2>What changed in v0.7.5</h2>
 <ul>
 <li><b>Next on an ending.</b> An ending can carry <code>"next"</code>: the id of a screen, decision or another ending that comes after it. That ending shows only its own consequences - moral, verdict, visuals, debrief rows - and a Next button. The send box, persona card and path diagram wait for the last ending: the first one with no Next. The result still records the ending the learner reached first, so the dashboard, the report and the Revelation still say good or partial. See 'Endings' below.</li>
@@ -202,7 +209,7 @@
 <p>The tag shows on the hub card and the rail, and travels in every session summary and compact code, so a term of sessions pivots by anchor (and pillar) in a spreadsheet: which anchors a cohort is weak on, not just which scenarios they found hard.</p>
 
 <h2>Visual blocks</h2>
-<p>Narrative screens, consequences and endings take an optional <code>blocks</code> list. Each block sits above the text (<code>"at":"top"</code>, the default) or below it (<code>"at":"bottom"</code>). They are drawn from the theme, so they need no files and work in both themes and offline.</p>
+<p>Narrative screens, consequences, endings, decisions and notices take an optional <code>blocks</code> list. Each block sits above the text (<code>"at":"top"</code>, the default) or below it (<code>"at":"bottom"</code>). On a decision or notice the prompt is the text, so a block sits above the prompt or below it, and always above the options (v0.7.6). They are drawn from the theme, so they need no files and work in both themes and offline.</p>
 <pre>"blocks":[
  {"type":"post","author":"Meera","handle":"@meera","meta":"Monday, 8:52 am",
   "text":"My father died twelve days ago...",

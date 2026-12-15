@@ -692,6 +692,9 @@ function withBlocks(n,text){
   return blocksOf(n,'top').map(blockText).concat([text||''],blocksOf(n,'bottom').map(blockText)).filter(Boolean).join('\n\n');
 }
 
+/* v0.7.6: a decision or notice with visuals - the Briefing panel keeps what its post or people card said */
+function rememberBlocks(n){var t=((n&&n.blocks)||[]).map(blockText).filter(Boolean).join('\n\n');
+  if(t)remember(n.title||n.eyebrow||(typeof n.step==='number'&&(byId(S.sc)||{}).steps?(byId(S.sc).steps[n.step]||''):'')||'Earlier',t);}
 /* narrative */
 function remember(label,text){
   if(!text)return;
@@ -709,8 +712,9 @@ function renderNarrative(n){
 /* choice */
 function renderChoice(n,nodeId){
   var dis=S.disabled[nodeId]||[];
-  var body='<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
-    ctxHTML(n)+mediaHTML(n.media)+'<div class="choices">'+
+  rememberBlocks(n);
+  var body=blocksHTML(n,'top')+'<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
+    blocksHTML(n,'bottom')+ctxHTML(n)+mediaHTML(n.media)+'<div class="choices">'+
     n.choices.map(function(c,i){
       return '<button class="choice" data-i="'+i+'"'+(dis.indexOf(i)>-1?' disabled':'')+'>'+
         '<span class="k">'+esc(c.k||String.fromCharCode(65+i))+'</span><span><span class="lb">'+
@@ -748,8 +752,9 @@ function choose(n,nodeId,i){
 
 /* multi-select, rules-based */
 function renderMulti(n,nodeId){
-  var body='<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
-    ctxHTML(n)+mediaHTML(n.media)+
+  rememberBlocks(n);
+  var body=blocksHTML(n,'top')+'<div class="phead"><div class="prompt">'+fmt(n.prompt)+'</div>'+affBar(n,0)+'</div>'+
+    blocksHTML(n,'bottom')+ctxHTML(n)+mediaHTML(n.media)+
     '<div id="opts">'+n.options.map(function(o,i){
       return '<label class="opt"><input type="checkbox" value="'+i+'"><span>'+esc(o.label)+
         (o.sub?'<span class="sb">'+esc(o.sub)+'</span>':'')+tsubOpt(n,o,i)+'</span></label>';}).join('')+'</div>'+
